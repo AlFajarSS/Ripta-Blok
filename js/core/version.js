@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.4.0', title: 'Toko & Koin',
+    items: ['Koin: 10 koin per baris yang dihancurkan', 'Toko: latar, skin balok, efek hancur, kotak permainan', 'Harga mulai 500 koin', 'Item tersimpan di perangkat'] },
   { v: '0.3.0', title: 'Lawan Bot + Musik',
     items: ['Mode Lawan Bot: Mudah, Sedang, Sulit, Master', 'Serangan baris sampah antar pemain', 'Musik latar + tombol musik', 'Nama game: Ripta-Blok', 'Label versi pindah ke kanan bawah', 'Tombol R untuk ulang dihapus'] },
   { v: '0.2.0', title: 'Mode Solo',
@@ -21,4 +23,4 @@ Tetris.CHANGELOG = [
 
 Tetris.VERSION = Tetris.CHANGELOG[0].v;
 
-Tetris.ROADMAP = 'Rencana: v0.4 Toko → v0.5 LAN';
+Tetris.ROADMAP = 'Rencana: v0.5 LAN';

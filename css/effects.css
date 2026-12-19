@@ -6,7 +6,7 @@
 @keyframes fall{from{transform:translateY(-120px) rotate(0)}to{transform:translateY(110vh) rotate(20deg)}}
 
 /* Tombol Main berdenyut */
-@keyframes pulse{50%{box-shadow:4px 4px 0 #000,0 0 22px #39ff8f88}}
+@keyframes pulse{50%{box-shadow:4px 4px 0 #000,0 0 22px color-mix(in srgb,var(--neon) 53%,transparent)}}
 
 /* Layar menyala seperti CRT + berkedip tipis */
 .crt{animation:turnon .7s steps(8) both,flick 7s 1s infinite}
@@ -15,7 +15,7 @@
 
 /* Garis cahaya bergerak turun */
 .crt::before{content:"";position:absolute;left:0;right:0;height:40px;top:-40px;z-index:3;pointer-events:none;
-  background:linear-gradient(180deg,transparent,#39ff8f18,transparent);animation:sweep 5s linear infinite}
+  background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--neon) 9%,transparent),transparent);animation:sweep 5s linear infinite}
 @keyframes sweep{to{top:100%}}
 
 /* Judul glitch */
@@ -50,6 +50,10 @@
 .spark{position:fixed;width:6px;height:6px;z-index:20;pointer-events:none;transform:translate(-50%,-50%);
   animation:spark .6s steps(6) forwards}
 @keyframes spark{to{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)));opacity:0}}
+
+/* Bingkai pelangi bergerak */
+.fr-rainbow{animation:rainbow 4s linear infinite}
+@keyframes rainbow{to{background-position:300% 0}}
 
 /* Hormati pengaturan "kurangi gerakan" */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}

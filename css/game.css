@@ -9,7 +9,8 @@
 .g-side .stat:last-child{margin-bottom:0}
 .g-side .keys{font-size:7px;line-height:2;color:var(--muted);text-align:left}
 
-.g-board{position:relative;border:4px solid #000;box-shadow:0 0 0 3px #3a3a44,0 0 30px #39ff8f33,8px 8px 0 3px #000}
+.g-board{position:relative;padding:6px;background:var(--fb,#3a3a44);border:4px solid #000;
+  box-shadow:var(--fs,0 0 30px color-mix(in srgb,var(--neon) 20%,transparent),8px 8px 0 3px #000)}
 #g-p{display:block;height:min(68vh,600px);width:auto;background:var(--panel)}
 #g-meter{position:absolute;left:-14px;bottom:0;width:7px;height:100%;background:#000;display:flex;align-items:flex-end}
 #g-meter i{display:block;width:100%;height:0;background:#ff5f7a;transition:height .15s}
@@ -36,3 +37,11 @@
   .g-side{width:76px}.g-side .keys{display:none}.stat{font-size:9px}
   #g-p{height:min(56vh,600px)}#g-b{height:min(30vh,300px)}
 }
+
+/* Bingkai papan dari Toko (kelas fr-<id>; dipakai juga oleh pratinjau di Toko) */
+.fr-brick{--fb:repeating-linear-gradient(90deg,#9a4a35 0 14px,#4a1d12 14px 16px)}
+.fr-ice{--fb:linear-gradient(135deg,#bff4ff,#4de1ff 50%,#2a7fbf);--fs:0 0 26px #4de1ffaa,8px 8px 0 3px #000}
+.fr-pink{--fb:linear-gradient(135deg,#ff9be4,#ff5fd2 50%,#b0268f);--fs:0 0 26px #ff5fd2aa,8px 8px 0 3px #000}
+.fr-gold{--fb:linear-gradient(135deg,#fff2a8,#ffd24d 40%,#b8860b);--fs:0 0 28px #ffd24dbb,8px 8px 0 3px #000}
+.fr-rainbow{--fb:linear-gradient(90deg,#ff5f7a,#ffd24d,#39ff8f,#4de1ff,#b57bff,#ff5f7a);--fs:0 0 28px #ffffff55,8px 8px 0 3px #000}
+.g-board.fr-rainbow,.fprev.fr-rainbow{background-size:300% 100%}

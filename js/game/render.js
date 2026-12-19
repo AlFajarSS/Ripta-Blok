@@ -1,15 +1,59 @@
-/* Penggambar papan & kotak. Skin balok dari Toko nanti cukup mengubah file ini. */
+/* Penggambar papan & kotak. Skin balok ada di Tetris.render.skins (dipilih dari Toko). */
 Tetris.render = {
   CELL: 30,
 
   color(v) { return v === 8 ? '#6a6a75' : Tetris.COLORS[v - 1]; },
 
-  cell(g, x, y, s, color, alpha) {
+  rr(g, x, y, w, h, r) {                                       // kotak bersudut bulat
+    g.beginPath(); g.moveTo(x + r, y);
+    g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  },
+
+  // Tiap skin: (g, x, y, s, color)
+  skins: {
+    default(g, x, y, s, c) {
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x, y, s, 3); g.fillRect(x, y, 3, s);
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + s - 3, s, 3); g.fillRect(x + s - 3, y, 3, s);
+    },
+    flat(g, x, y, s, c) {
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+    },
+    dots(g, x, y, s, c) {
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      const k = s / 5; g.fillStyle = 'rgba(0,0,0,.28)';
+      for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) if ((i + j) % 2 === 0) g.fillRect(x + i * k, y + j * k, k, k);
+      g.strokeStyle = 'rgba(0,0,0,.6)'; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+    },
+    neon(g, x, y, s, c) {
+      g.fillStyle = 'rgba(0,0,0,.65)'; g.fillRect(x, y, s, s);
+      g.shadowColor = c; g.shadowBlur = 8; g.strokeStyle = c; g.lineWidth = 2;
+      g.strokeRect(x + 3, y + 3, s - 6, s - 6);
+      g.shadowBlur = 0; g.globalAlpha *= .55; g.fillStyle = c; g.fillRect(x + s * .3, y + s * .3, s * .4, s * .4);
+    },
+    candy(g, x, y, s, c) {
+      Tetris.render.rr(g, x + 1, y + 1, s - 2, s - 2, s * .28); g.fillStyle = c; g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1.5; g.stroke();
+      Tetris.render.rr(g, x + s * .16, y + s * .12, s * .68, s * .24, s * .12);
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fill();
+    },
+    crystal(g, x, y, s, c) {
+      const gr = g.createLinearGradient(x, y, x + s, y + s);
+      gr.addColorStop(0, '#fff'); gr.addColorStop(.35, c); gr.addColorStop(1, 'rgba(0,0,0,.6)');
+      g.fillStyle = c; g.fillRect(x, y, s, s); g.fillStyle = gr; g.fillRect(x, y, s, s);
+      g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, y + s); g.lineTo(x + s, y); g.moveTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.stroke();
+      g.fillStyle = '#fff'; g.fillRect(x + 3, y + 3, 3, 3);
+    }
+  },
+
+  cell(g, x, y, s, color, alpha, skin) {
+    g.save();
     g.globalAlpha = alpha || 1;
-    g.fillStyle = color; g.fillRect(x, y, s, s);
-    g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(x, y, s, 3); g.fillRect(x, y, 3, s);
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + s - 3, s, 3); g.fillRect(x + s - 3, y, 3, s);
-    g.globalAlpha = 1;
+    (this.skins[skin || Tetris.save.data.equip.block] || this.skins.default)(g, x, y, s, color);
+    g.restore();
   },
 
   // Pratinjau balok (kotak "Tahan" dan "Berikut", kanvas 100x100)

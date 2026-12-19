@@ -21,7 +21,7 @@
   Tetris.Game = class {
     constructor(cols = 10, rows = 20) {
       this.cols = cols; this.rows = rows;
-      this.onAttack = null; this.onOver = null;
+      this.onAttack = null; this.onOver = null; this.onLines = null;
       this.reset();
     }
 
@@ -102,9 +102,14 @@
         if (y + r < 0) return this.finish();
         this.grid[y + r][x + c] = id + 1;
       }
-      let n = 0;
-      for (let r = this.rows - 1; r >= 0; r--) {
-        if (this.grid[r].every(v => v)) { this.grid.splice(r, 1); this.grid.unshift(Array(this.cols).fill(0)); n++; r++; }
+      const rows = [];
+      this.grid.forEach((row, r) => { if (row.every(v => v)) rows.push(r); });
+      const n = rows.length;
+      if (n) {
+        const data = rows.map(r => this.grid[r].slice());
+        this.grid = this.grid.filter((_, r) => !rows.includes(r));
+        while (this.grid.length < this.rows) this.grid.unshift(Array(this.cols).fill(0));
+        if (this.onLines) this.onLines(n, rows, data);       // koin & efek
       }
       if (n) { this.score += LINE_SCORE[n] * this.level; this.lines += n; this.level = Math.floor(this.lines / 10) + 1; }
 

@@ -2,7 +2,7 @@
 Tetris.session = (function () {
   const $ = Tetris.$;
   let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
-  let P, B, bot, mode, cfg, state = 'play', active = false;
+  let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0;
 
   function build() {
     root = document.createElement('section');
@@ -13,7 +13,8 @@ Tetris.session = (function () {
           <div class="box"><h4>TAHAN</h4><canvas id="g-hold" width="100" height="100"></canvas></div>
           <div class="box"><h4>SKOR</h4><div class="stat" id="s-score">0</div>
             <h4>BARIS</h4><div class="stat" id="s-lines">0</div>
-            <h4>LEVEL</h4><div class="stat" id="s-level">1</div></div>
+            <h4>LEVEL</h4><div class="stat" id="s-level">1</div>
+            <h4>KOIN</h4><div class="stat" id="s-coins">0</div></div>
         </div>
         <div class="g-board">
           <canvas id="g-p" width="300" height="600"></canvas>
@@ -56,6 +57,12 @@ Tetris.session = (function () {
   function reset() {
     P = new Tetris.Game(); state = 'play'; msg.classList.remove('on');
     P.onOver = () => end(false);
+    fxList = []; earned = 0;
+    P.onLines = (n, rows, data) => {                           // 10 koin per baris + efek hancur
+      earned += n * 10; Tetris.save.addCoins(n * 10);
+      Tetris.fx.add(fxList, rows, data, Tetris.save.data.equip.fx, Tetris.render.CELL);
+      stats();
+    };
     P.best = 0; try { P.best = +localStorage.getItem('tetris-solo-best') || 0; } catch (e) {}
     if (mode === 'bot') {
       B = new Tetris.Game(); bot = new Tetris.AI.Bot(B, cfg);
@@ -69,6 +76,7 @@ Tetris.session = (function () {
 
   function stats() {
     $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
+    $('s-coins').textContent = Tetris.save.data.coins;
     $('s-best').textContent = Math.max(P.best, P.score);
     if (B) $('b-lines').textContent = 'BARIS ' + B.lines;
     meter.style.height = Math.min(100, P.pending * 8) + '%';
@@ -87,9 +95,9 @@ Tetris.session = (function () {
     state = 'over';
     if (mode === 'solo') {
       if (P.score > P.best) { P.best = P.score; try { localStorage.setItem('tetris-solo-best', P.best); } catch (e) {} }
-      showMsg('GAME OVER', 'Skor: ' + P.score, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
+      showMsg('GAME OVER', 'Skor: ' + P.score + '<br>Koin: +' + earned, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
     } else {
-      showMsg(win ? 'KAMU MENANG!' : 'KAMU KALAH', 'Skor: ' + P.score, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
+      showMsg(win ? 'KAMU MENANG!' : 'KAMU KALAH', 'Skor: ' + P.score + '<br>Koin: +' + earned, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
     }
     stats();
   }
@@ -108,6 +116,7 @@ Tetris.session = (function () {
       if (B) { bot.update(dt); B.tick(dt); }
     }
     Tetris.render.board(pctx, P);
+    Tetris.fx.step(fxList, dt); Tetris.fx.draw(pctx, fxList);
     if (B) Tetris.render.board(bctx, B);
     Tetris.render.preview(holdCtx, P.hold);
     Tetris.render.preview(nextCtx, P.queue[0]);
@@ -134,6 +143,7 @@ Tetris.session = (function () {
     if (!root) build();
     mode = opts.mode; cfg = Tetris.AI.levels[opts.level];
     root.classList.toggle('vs', mode === 'bot');
+    root.querySelector('.g-board').className = 'g-board fr-' + Tetris.save.data.equip.frame;   // bingkai dari Toko
     $('menu').classList.add('hide');
     root.classList.remove('hide');
     reset();
