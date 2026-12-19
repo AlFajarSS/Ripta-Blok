@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Tetris Pixel</title>
+  <title>Ripta-Blok</title>
 
   <!-- Font pixel (jika offline, otomatis pakai font monospace) -->
   <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/loading.css">
   <link rel="stylesheet" href="css/menu.css">
   <link rel="stylesheet" href="css/effects.css">
-  <link rel="stylesheet" href="features/solo/solo.css">
+  <link rel="stylesheet" href="css/game.css">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
   <section class="screen" id="loading">
     <div class="monitor">
       <div class="blocks" id="lb"></div>
-      <h1>TETRIS</h1>
+      <h1>RIPTA-BLOK</h1>
       <p class="sub">Menyiapkan permainan…</p>
       <div class="bar"><div id="fill"></div></div>
       <div class="pct" id="pct">0%</div>
@@ -42,7 +42,7 @@
       <div class="bezel">
         <div class="crt">
           <div class="blocks" id="mb"></div>
-          <h1>TETRIS</h1>
+          <h1>RIPTA-BLOK</h1>
           <p class="sub">Susun balok, hancurkan baris!</p>
 
           <!-- Menu utama -->
@@ -51,10 +51,6 @@
             <div class="row">
               <button class="btn" data-mode="tutorial" data-soon="Tutorial hadir di versi berikutnya">Tutorial</button>
               <button class="btn" data-mode="shop" data-soon="Toko hadir setelah mode Solo dan Bot">Toko</button>
-            </div>
-            <div class="news">
-              <h3 id="news-title"></h3>
-              <ul id="news-list"></ul>
             </div>
           </div>
 
@@ -68,8 +64,17 @@
               Bermain Bersama (LAN)<small>Sambungkan kabel LAN, lawan pemain asli</small></button>
             <button class="btn back" id="back">← Kembali</button>
           </div>
+
+          <!-- Pilihan tingkat kesulitan (Lawan Bot) -->
+          <div id="levels" style="display:none">
+            <button class="btn" data-level="easy">Mudah<small>Bot santai, sering salah menaruh balok</small></button>
+            <button class="btn" data-level="normal">Sedang<small>Bot cukup rapi tapi belum cepat</small></button>
+            <button class="btn" data-level="hard">Sulit<small>Bot cepat dan jarang salah</small></button>
+            <button class="btn" data-level="master">Master<small>Sangat cepat, hampir tanpa salah, melihat balok berikutnya</small></button>
+            <button class="btn back" id="backLevels">← Kembali</button>
+          </div>
         </div>
-        <div class="chin"><span>PIXEL-TETRIS 95</span><span class="leds"><i></i><i class="p"></i></span></div>
+        <div class="chin"><span>RIPTA-BLOK 95</span><span class="leds"><i></i><i class="p"></i></span></div>
       </div>
       <div class="neck"></div><div class="base"></div>
     </div>
@@ -83,6 +88,7 @@
 
   <!-- Penanda versi (pojok kiri bawah) -->
   <button id="ver" aria-label="Catatan versi"></button>
+  <button id="mute" aria-label="Musik">♪</button>
   <div id="toast"></div>
 
   <!-- Jendela catatan versi -->
@@ -99,12 +105,18 @@
   <script src="js/core/theme.js"></script>
   <script src="js/core/version.js"></script>
   <script src="js/core/ui.js"></script>
+  <script src="js/audio/music.js"></script>
   <script src="js/effects/background.js"></script>
   <script src="js/effects/burst.js"></script>
+  <script src="js/game/engine.js"></script>
+  <script src="js/game/render.js"></script>
+  <script src="js/game/ai.js"></script>
+  <script src="js/game/session.js"></script>
   <script src="js/screens/loading.js"></script>
   <script src="js/screens/menu.js"></script>
   <!-- Fitur -->
   <script src="features/solo/solo.js"></script>
+  <script src="features/bot/bot.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

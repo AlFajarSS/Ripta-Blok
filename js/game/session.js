@@ -1,0 +1,152 @@
+/* Layar permainan untuk Solo & Bot: membuat tampilan, membaca tombol, menjalankan loop. */
+Tetris.session = (function () {
+  const $ = Tetris.$;
+  let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
+  let P, B, bot, mode, cfg, state = 'play', active = false;
+
+  function build() {
+    root = document.createElement('section');
+    root.id = 'game'; root.className = 'screen hide';
+    root.innerHTML = `
+      <div class="g-wrap">
+        <div class="g-side">
+          <div class="box"><h4>TAHAN</h4><canvas id="g-hold" width="100" height="100"></canvas></div>
+          <div class="box"><h4>SKOR</h4><div class="stat" id="s-score">0</div>
+            <h4>BARIS</h4><div class="stat" id="s-lines">0</div>
+            <h4>LEVEL</h4><div class="stat" id="s-level">1</div></div>
+        </div>
+        <div class="g-board">
+          <canvas id="g-p" width="300" height="600"></canvas>
+          <div id="g-meter"><i></i></div>
+          <div id="g-msg"></div>
+        </div>
+        <div class="g-side">
+          <div class="box"><h4>BERIKUT</h4><canvas id="g-next" width="100" height="100"></canvas></div>
+          <div class="box solo-only"><h4>REKOR</h4><div class="stat" id="s-best">0</div></div>
+          <div class="box keys">A/D ←/→ geser<br>W ↑ putar<br>S ↓ turun<br>SPASI jatuh<br>C tahan<br>P/ESC jeda</div>
+        </div>
+        <div class="g-bot">
+          <h4 id="g-botname">BOT</h4>
+          <canvas id="g-b" width="300" height="600"></canvas>
+          <div class="stat" id="b-lines">BARIS 0</div>
+        </div>
+      </div>
+      <div class="pad">
+        <button data-act="left">◀</button><button data-act="rotate">⟳</button><button data-act="right">▶</button>
+        <button data-act="down">▼</button><button data-act="drop">⤓</button><button data-act="hold">H</button>
+      </div>`;
+    document.body.appendChild(root);
+
+    pctx = $('g-p').getContext('2d'); bctx = $('g-b').getContext('2d');
+    holdCtx = $('g-hold').getContext('2d'); nextCtx = $('g-next').getContext('2d');
+    msg = $('g-msg'); meter = $('g-meter').firstChild;
+
+    root.querySelectorAll('[data-act]').forEach(b => {          // tombol layar sentuh
+      const run = () => { if (state === 'play') ACT[b.dataset.act](); };
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); run();
+        if (['left', 'right', 'down'].includes(b.dataset.act)) { clearInterval(padTimer); padTimer = setInterval(run, 110); }
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => clearInterval(padTimer)));
+    });
+    document.addEventListener('visibilitychange', () => { if (active && document.hidden) pause(); });
+  }
+
+  /* ---------- Status ---------- */
+  function reset() {
+    P = new Tetris.Game(); state = 'play'; msg.classList.remove('on');
+    P.onOver = () => end(false);
+    P.best = 0; try { P.best = +localStorage.getItem('tetris-solo-best') || 0; } catch (e) {}
+    if (mode === 'bot') {
+      B = new Tetris.Game(); bot = new Tetris.AI.Bot(B, cfg);
+      P.onAttack = n => { B.pending += n; };
+      B.onAttack = n => { P.pending += n; };
+      B.onOver = () => end(true);
+      $('g-botname').textContent = 'BOT ' + cfg.name.toUpperCase();
+    } else { B = bot = null; }
+    stats();
+  }
+
+  function stats() {
+    $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
+    $('s-best').textContent = Math.max(P.best, P.score);
+    if (B) $('b-lines').textContent = 'BARIS ' + B.lines;
+    meter.style.height = Math.min(100, P.pending * 8) + '%';
+  }
+
+  function showMsg(title, line, buttons) {
+    msg.innerHTML = `<h2>${title}</h2>${line ? `<p>${line}</p>` : ''}` +
+      buttons.map(([t, id]) => `<button class="btn" data-m="${id}">${t}</button>`).join('');
+    msg.classList.add('on');
+    msg.querySelectorAll('[data-m]').forEach(b => b.onclick = () => MSG[b.dataset.m]());
+  }
+  function pause()  { if (state !== 'play') return; state = 'pause'; showMsg('JEDA', '', [['Lanjut', 'resume'], ['Ulang', 'restart'], ['Keluar', 'exit']]); }
+  function resume() { if (state !== 'pause') return; state = 'play'; msg.classList.remove('on'); }
+  function end(win) {
+    if (state === 'over') return;
+    state = 'over';
+    if (mode === 'solo') {
+      if (P.score > P.best) { P.best = P.score; try { localStorage.setItem('tetris-solo-best', P.best); } catch (e) {} }
+      showMsg('GAME OVER', 'Skor: ' + P.score, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
+    } else {
+      showMsg(win ? 'KAMU MENANG!' : 'KAMU KALAH', 'Skor: ' + P.score, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
+    }
+    stats();
+  }
+  const MSG = { resume, restart: () => reset(), exit: () => stop() };
+  const ACT = {
+    left: () => P.move(-1, 0), right: () => P.move(1, 0), down: () => P.softDrop(),
+    rotate: () => P.turn(), drop: () => P.hardDrop(), hold: () => P.holdPiece()
+  };
+
+  /* ---------- Loop & keyboard ---------- */
+  function loop(t) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(100, t - last); last = t;
+    if (state === 'play') {
+      P.tick(dt);
+      if (B) { bot.update(dt); B.tick(dt); }
+    }
+    Tetris.render.board(pctx, P);
+    if (B) Tetris.render.board(bctx, B);
+    Tetris.render.preview(holdCtx, P.hold);
+    Tetris.render.preview(nextCtx, P.queue[0]);
+    if ((statT += dt) > 100) { statT = 0; stats(); }
+  }
+
+  function onKey(e) {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) e.preventDefault();
+    if (k === 'Escape' || k === 'p') { if (!e.repeat) (state === 'play' ? pause() : resume()); return; }
+    if (state !== 'play') return;
+    switch (k) {
+      case 'a': case 'ArrowLeft':  P.move(-1, 0); break;
+      case 'd': case 'ArrowRight': P.move(1, 0); break;
+      case 's': case 'ArrowDown':  P.softDrop(); break;
+      case 'w': case 'ArrowUp':    if (!e.repeat) P.turn(); break;
+      case ' ':                    if (!e.repeat) P.hardDrop(); break;
+      case 'c': case 'Shift':      if (!e.repeat) P.holdPiece(); break;
+    }
+  }
+
+  /* ---------- Masuk / keluar ---------- */
+  function start(opts) {
+    if (!root) build();
+    mode = opts.mode; cfg = Tetris.AI.levels[opts.level];
+    root.classList.toggle('vs', mode === 'bot');
+    $('menu').classList.add('hide');
+    root.classList.remove('hide');
+    reset();
+    active = true; last = performance.now();
+    document.addEventListener('keydown', onKey);
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+  }
+  function stop() {
+    active = false; cancelAnimationFrame(raf); clearInterval(padTimer);
+    document.removeEventListener('keydown', onKey);
+    root.classList.add('hide');
+    Tetris.menu.show(); Tetris.menu.showModes();
+  }
+
+  return { start, stop, debug: () => ({ P, B }) };
+})();

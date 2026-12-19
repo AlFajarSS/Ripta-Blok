@@ -13,7 +13,7 @@
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
 
 /* ----- Judul & teks ----- */
-h1{margin:0 0 6px;text-align:center;font-size:clamp(26px,8vw,44px);line-height:1.2;color:var(--neon);
+h1{margin:0 0 6px;text-align:center;font-size:clamp(20px,6vw,36px);line-height:1.2;color:var(--neon);
   text-shadow:3px 3px 0 #0b5a33,0 0 18px var(--neon)}
 .sub{text-align:center;font-size:9px;color:var(--pink);margin:0 0 22px;line-height:1.7}
 .blocks{display:flex;justify-content:center;gap:4px;margin-bottom:16px}
@@ -32,16 +32,15 @@ h1{margin:0 0 6px;text-align:center;font-size:clamp(26px,8vw,44px);line-height:1
 .row{display:flex;gap:10px}
 .row .btn{margin:8px 0}
 
-/* ----- Kotak info versi (catatan kuning) ----- */
-.news{margin-top:16px;background:#ffe98a;color:#3a2a00;padding:12px;font-size:8px;line-height:1.9;
-  box-shadow:4px 4px 0 var(--shadow);transform:rotate(-1deg)}
-.news h3{margin:0 0 6px;font-size:9px}
-.news ul{margin:0;padding-left:14px}
-
-/* ----- Label versi (pojok kiri bawah) ----- */
-#ver{position:fixed;z-index:5;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+/* ----- Label versi (pojok kanan bawah) ----- */
+#ver{position:fixed;z-index:5;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
   font:inherit;font-size:9px;color:var(--muted);background:#000c;border:2px solid #3a3a44;padding:7px 9px;cursor:pointer}
 #ver:hover{color:var(--neon);border-color:var(--neon)}
+
+/* ----- Tombol musik (pojok kanan atas) ----- */
+#mute{position:fixed;z-index:5;right:calc(10px + env(safe-area-inset-right,0px));top:calc(10px + env(safe-area-inset-top,0px));
+  font:inherit;font-size:10px;color:var(--muted);background:#000c;border:2px solid #3a3a44;padding:7px 9px;cursor:pointer}
+#mute:hover{color:var(--neon);border-color:var(--neon)}
 
 /* ----- Notifikasi kecil ----- */
 #toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9;max-width:90vw;

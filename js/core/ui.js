@@ -14,13 +14,10 @@ Tetris.ui = {
   openModal()  { Tetris.$('modal').classList.add('on'); },
   closeModal() { Tetris.$('modal').classList.remove('on'); },
 
-  // Isi label versi, kotak "Baru di versi ini", dan catatan versi dari Tetris.CHANGELOG
+  // Isi label versi dan catatan versi dari Tetris.CHANGELOG
   renderVersion() {
     const latest = Tetris.CHANGELOG[0];
     Tetris.$('ver').textContent = 'v' + Tetris.VERSION;
-
-    Tetris.$('news-title').textContent = '★ Baru di v' + latest.v;
-    Tetris.$('news-list').innerHTML = latest.items.map(i => '<li>' + i + '</li>').join('');
 
     Tetris.$('changelog').innerHTML =
       Tetris.CHANGELOG.map(c =>

@@ -15,6 +15,10 @@ Tetris.SHAPES = [
   [[2,0],[0,1],[1,1],[2,1]]  // L
 ];
 
+// Daftar file musik (taruh file di assets/audio/music/). Kalau file belum ada,
+// otomatis dipakai musik chiptune bawaan. Lihat assets/audio/music/README.md
+Tetris.MUSIC_FILES = ['game.mp3', 'flowerbed_fields.mp3'];
+
 // Tempat fitur-fitur baru mendaftarkan diri (lihat folder /features)
 // Contoh: Tetris.features.solo = { start(){ ... } };
 Tetris.features = {};
