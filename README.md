@@ -2,7 +2,7 @@
 
 Game Tetris bergaya pixel art dengan tema hitam + neon hijau. Dibuat bertahap, satu fitur per versi.
 
-**Versi saat ini: v0.1.4** (loading + menu awal)
+**Versi saat ini: v0.2.0** (loading, menu awal, mode Solo)
 
 ## Cara menjalankan
 Buka `index.html` di browser (klik dua kali). Tidak perlu instalasi.
@@ -25,8 +25,7 @@ tetris-game/
 │   └── main.js           Titik awal
 ├── features/             Fitur berikutnya (tiap folder punya README spesifikasi)
 │   ├── solo/   bot/   lan/   shop/   tutorial/   skills/
-├── assets/               audio, images, fonts, themes
-└── docs/                 SPEC.md, ROADMAP.md
+└── assets/               audio, images, fonts, themes
 ```
 
 ## Cara menambah fitur baru

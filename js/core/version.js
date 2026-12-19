@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.2.0', title: 'Mode Solo',
+    items: ['Mode Solo bisa dimainkan', 'Kontrol A S D W / panah, Spasi, C, P, R, Esc', 'Bayangan balok, tahan balok, skor, level, rekor'] },
   { v: '0.1.4', title: 'Kode dirapikan',
     items: ['Kode dipisah: HTML, CSS, dan JavaScript', 'Folder siap untuk fitur berikutnya'] },
   { v: '0.1.3', title: 'Efek tambahan',
@@ -17,4 +19,4 @@ Tetris.CHANGELOG = [
 
 Tetris.VERSION = Tetris.CHANGELOG[0].v;
 
-Tetris.ROADMAP = 'Rencana: v0.2 Solo → v0.3 Bot → v0.4 Toko → v0.5 LAN';
+Tetris.ROADMAP = 'Rencana: v0.3 Bot → v0.4 Toko → v0.5 LAN';

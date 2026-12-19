@@ -1,0 +1,28 @@
+/* Mode Solo — tampilan papan permainan */
+#solo{flex-direction:column;gap:10px;overflow-y:auto}
+.solo-wrap{display:flex;gap:14px;align-items:flex-start;justify-content:center;margin:auto 0 0}
+.solo-side{width:120px;display:flex;flex-direction:column;gap:12px}
+.solo-side .box{background:var(--panel);border:3px solid #3a3a44;padding:8px;text-align:center;box-shadow:4px 4px 0 var(--shadow)}
+.solo-side h4{margin:0 0 6px;font-size:8px;color:var(--pink)}
+.solo-side canvas{display:block;width:100%;image-rendering:pixelated}
+.solo-side .stat{font-size:11px;color:var(--gold);margin-bottom:8px;word-break:break-all}
+.solo-side .stat:last-child{margin-bottom:0}
+.solo-side .keys{font-size:7px;line-height:2;color:var(--muted);text-align:left}
+
+#solo-board-wrap{position:relative;border:4px solid #000;box-shadow:0 0 0 3px #3a3a44,0 0 30px #39ff8f33,8px 8px 0 3px #000}
+#solo-board{display:block;height:min(68vh,600px);width:auto;background:var(--panel)}
+#solo-msg{display:none;position:absolute;inset:0;flex-direction:column;justify-content:center;gap:4px;padding:16px;
+  background:#000c;text-align:center;font-size:12px;line-height:1.8}
+#solo-msg.on{display:flex}
+#solo-msg h2{margin:0 0 8px;font-size:16px;color:var(--neon)}
+#solo-msg p{margin:0 0 8px;font-size:9px;color:var(--gold)}
+
+.pad{display:none;gap:8px;justify-content:center;margin-bottom:6px}
+.pad button{font:inherit;font-size:14px;width:48px;height:48px;color:var(--text);background:var(--panel2);
+  border:3px solid #4a4a55;box-shadow:3px 3px 0 var(--shadow);touch-action:none}
+.pad button:active{transform:translate(2px,2px);border-color:var(--neon)}
+@media (pointer:coarse){.pad{display:flex}}
+@media (max-width:640px){
+  .solo-side{width:76px}.solo-side .keys{display:none}.solo-side .stat{font-size:9px}
+  #solo-board{height:min(60vh,600px)}
+}
