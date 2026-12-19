@@ -1,0 +1,7 @@
+/* ==========================================================
+   LOADING — layar pembuka
+   ========================================================== */
+.bar{height:22px;border:3px solid var(--neon);padding:2px;margin:14px 0 10px}
+.bar div{height:100%;width:0;background:repeating-linear-gradient(90deg,var(--neon) 0 10px,transparent 10px 13px)}
+.pct{font-size:10px;text-align:center;color:var(--gold)}
+.tip{font-size:8px;color:var(--muted);text-align:center;line-height:1.8;min-height:30px}

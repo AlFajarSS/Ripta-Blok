@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tetris Pixel</title>
+
+  <!-- Font pixel (jika offline, otomatis pakai font monospace) -->
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <!-- Gaya -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/loading.css">
+  <link rel="stylesheet" href="css/menu.css">
+  <link rel="stylesheet" href="css/effects.css">
+</head>
+<body>
+
+  <!-- Latar belakang -->
+  <div id="stage">
+    <div class="glow g1"></div><div class="glow g2"></div>
+    <div id="fall"></div>
+  </div>
+
+  <!-- LAYAR LOADING -->
+  <section class="screen" id="loading">
+    <div class="monitor">
+      <div class="blocks" id="lb"></div>
+      <h1>TETRIS</h1>
+      <p class="sub">Menyiapkan permainan…</p>
+      <div class="bar"><div id="fill"></div></div>
+      <div class="pct" id="pct">0%</div>
+      <div class="tip" id="tip"></div>
+    </div>
+  </section>
+
+  <!-- MENU AWAL (di dalam komputer) -->
+  <section class="screen hide" id="menu">
+    <div class="pc">
+      <div class="bezel">
+        <div class="crt">
+          <div class="blocks" id="mb"></div>
+          <h1>TETRIS</h1>
+          <p class="sub">Susun balok, hancurkan baris!</p>
+
+          <!-- Menu utama -->
+          <div id="home">
+            <button class="btn main" id="play">▶ MAIN</button>
+            <div class="row">
+              <button class="btn" data-mode="tutorial" data-soon="Tutorial hadir di versi berikutnya">Tutorial</button>
+              <button class="btn" data-mode="shop" data-soon="Toko hadir setelah mode Solo dan Bot">Toko</button>
+            </div>
+            <div class="news">
+              <h3 id="news-title"></h3>
+              <ul id="news-list"></ul>
+            </div>
+          </div>
+
+          <!-- Pilihan mode (muncul setelah klik Main) -->
+          <div id="modes" style="display:none">
+            <button class="btn" data-mode="solo" data-soon="Mode Solo dibuat di tahap berikutnya (v0.2)">
+              Solo<small>Main sendiri, langsung mulai</small></button>
+            <button class="btn" data-mode="bot" data-soon="Mode Bot dibuat setelah Solo (v0.3)">
+              Lawan Bot<small>Pilih tingkat kesulitan: Mudah / Sedang / Sulit / Master</small></button>
+            <button class="btn" data-mode="lan" data-soon="Mode LAN dibuat paling akhir (v0.5)">
+              Bermain Bersama (LAN)<small>Sambungkan kabel LAN, lawan pemain asli</small></button>
+            <button class="btn back" id="back">← Kembali</button>
+          </div>
+        </div>
+        <div class="chin"><span>PIXEL-TETRIS 95</span><span class="leds"><i></i><i class="p"></i></span></div>
+      </div>
+      <div class="neck"></div><div class="base"></div>
+    </div>
+
+    <!-- Meja -->
+    <div class="desk">
+      <div class="deco books"><i></i><i></i><i></i></div>
+      <div class="deco cup"></div>
+    </div>
+  </section>
+
+  <!-- Penanda versi (pojok kiri bawah) -->
+  <button id="ver" aria-label="Catatan versi"></button>
+  <div id="toast"></div>
+
+  <!-- Jendela catatan versi -->
+  <div id="modal">
+    <div class="monitor">
+      <h2>Catatan Versi</h2>
+      <div id="changelog"></div>
+      <button class="btn" id="closeM">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Skrip: urutan penting -->
+  <script src="js/core/config.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/version.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/effects/background.js"></script>
+  <script src="js/effects/burst.js"></script>
+  <script src="js/screens/loading.js"></script>
+  <script src="js/screens/menu.js"></script>
+  <!-- Fitur baru: tambahkan <script src="features/solo/solo.js"></script> di sini sebelum main.js -->
+  <script src="js/main.js"></script>
+</body>
+</html>

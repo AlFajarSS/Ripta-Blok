@@ -1,0 +1,59 @@
+/* ==========================================================
+   COMPONENTS — komponen yang dipakai di banyak layar
+   ========================================================== */
+
+/* ----- Layar penuh ----- */
+.screen{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;transition:opacity .5s}
+.screen.hide{opacity:0;pointer-events:none}
+
+/* ----- Panel monitor (loading & modal) ----- */
+.monitor{width:min(560px,100%);background:var(--panel);border:4px solid #3a3a44;position:relative;padding:22px 18px;
+  box-shadow:0 0 0 4px var(--shadow),8px 8px 0 4px var(--shadow),0 0 40px #39ff8f22}
+.monitor::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+
+/* ----- Judul & teks ----- */
+h1{margin:0 0 6px;text-align:center;font-size:clamp(26px,8vw,44px);line-height:1.2;color:var(--neon);
+  text-shadow:3px 3px 0 #0b5a33,0 0 18px var(--neon)}
+.sub{text-align:center;font-size:9px;color:var(--pink);margin:0 0 22px;line-height:1.7}
+.blocks{display:flex;justify-content:center;gap:4px;margin-bottom:16px}
+.blocks b{width:22px;height:22px;box-shadow:inset -4px -4px 0 rgba(0,0,0,.3),inset 4px 4px 0 rgba(255,255,255,.4)}
+
+/* ----- Tombol ----- */
+.btn{display:block;position:relative;overflow:hidden;width:100%;font:inherit;font-size:12px;color:var(--text);
+  background:var(--panel2);border:3px solid #4a4a55;padding:14px 10px;margin:10px 0;cursor:pointer;text-align:center;
+  box-shadow:4px 4px 0 var(--shadow);transition:transform .08s}
+.btn:hover,.btn:focus-visible{border-color:var(--neon);color:var(--neon);outline:none;transform:translate(-1px,-1px)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--shadow)}
+.btn small{display:block;font-size:7px;color:var(--muted);margin-top:8px;line-height:1.6}
+.btn.main{font-size:18px;padding:20px 10px;color:#04200f;border-color:#9dffc9;
+  background:linear-gradient(180deg,#2bd47a,#14994f);animation:pulse 1.4s steps(2) infinite}
+.btn.back{font-size:9px;background:transparent;border-color:#3a3a44;color:var(--muted)}
+.row{display:flex;gap:10px}
+.row .btn{margin:8px 0}
+
+/* ----- Kotak info versi (catatan kuning) ----- */
+.news{margin-top:16px;background:#ffe98a;color:#3a2a00;padding:12px;font-size:8px;line-height:1.9;
+  box-shadow:4px 4px 0 var(--shadow);transform:rotate(-1deg)}
+.news h3{margin:0 0 6px;font-size:9px}
+.news ul{margin:0;padding-left:14px}
+
+/* ----- Label versi (pojok kiri bawah) ----- */
+#ver{position:fixed;z-index:5;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));
+  font:inherit;font-size:9px;color:var(--muted);background:#000c;border:2px solid #3a3a44;padding:7px 9px;cursor:pointer}
+#ver:hover{color:var(--neon);border-color:var(--neon)}
+
+/* ----- Notifikasi kecil ----- */
+#toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:9;max-width:90vw;
+  background:var(--pink);color:#2a0020;font-size:9px;padding:10px 14px;text-align:center;line-height:1.6;
+  opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+
+/* ----- Jendela catatan versi ----- */
+#modal{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:16px;background:#000a}
+#modal.on{display:flex}
+#modal .monitor{max-height:80vh;overflow:auto}
+#modal h2{font-size:13px;color:var(--gold);margin:0 0 12px}
+#modal p{font-size:8px;line-height:2;margin:0 0 8px;color:var(--text)}
+
+@media (max-width:420px){.btn{font-size:10px}.btn.main{font-size:15px}}

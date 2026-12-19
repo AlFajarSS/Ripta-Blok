@@ -1,0 +1,20 @@
+/* Satu-satunya tempat mencatat versi.
+   Label pojok kiri bawah, kotak "Baru di versi ini", dan jendela
+   catatan versi semua dibuat otomatis dari data di bawah.
+   Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
+Tetris.CHANGELOG = [
+  { v: '0.1.4', title: 'Kode dirapikan',
+    items: ['Kode dipisah: HTML, CSS, dan JavaScript', 'Folder siap untuk fitur berikutnya'] },
+  { v: '0.1.3', title: 'Efek tambahan',
+    items: ['Layar menyala seperti CRT', 'Garis scan bergerak & judul glitch', 'Kilau tombol & ledakan pixel saat klik'] },
+  { v: '0.1.2', title: 'Tema hitam',
+    items: ['Warna tema diganti dari ungu menjadi hitam'] },
+  { v: '0.1.1', title: 'Menu di dalam komputer',
+    items: ['Menu awal tampil di layar komputer retro di atas meja', 'Tombol Main ada di dalam layar'] },
+  { v: '0.1.0', title: 'Tahap 1',
+    items: ['Layar loading', 'Menu awal + tombol Main', 'Pilihan mode: Solo, Bot, LAN', 'Sistem tema latar', 'Penanda versi'] }
+];
+
+Tetris.VERSION = Tetris.CHANGELOG[0].v;
+
+Tetris.ROADMAP = 'Rencana: v0.2 Solo → v0.3 Bot → v0.4 Toko → v0.5 LAN';

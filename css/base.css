@@ -1,0 +1,36 @@
+/* ==========================================================
+   BASE — variabel warna, reset, dan latar belakang
+   ========================================================== */
+:root{
+  /* Latar (bisa diganti lewat sistem tema: js/core/theme.js) */
+  --bg1:#0d0d0f; --bg2:#1e1e24; --bg3:#050506;
+
+  /* Warna aksen */
+  --neon:#39ff8f; --pink:#ff5fd2; --cyan:#4de1ff; --gold:#ffd24d;
+
+  /* Panel & teks */
+  --panel:#0a0a0c; --panel2:#17171c; --text:#f2f2f5; --muted:#9a9aa5;
+  --shadow:#000;
+
+  --font:'Press Start 2P',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg3);color:var(--text);font-family:var(--font);overflow:hidden;image-rendering:pixelated}
+
+/* ----- Latar belakang (belakang komputer) ----- */
+#stage{position:fixed;inset:0;overflow:hidden;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 6px,transparent 6px 22px),
+  radial-gradient(ellipse at 75% 20%,var(--bg2),transparent 60%),
+  linear-gradient(180deg,var(--bg1),var(--bg3))}
+#fall{position:absolute;inset:0;pointer-events:none}
+.piece{position:absolute;top:0;opacity:.45;animation:fall linear infinite}
+.piece i{position:absolute;width:16px;height:16px;
+  box-shadow:inset -3px -3px 0 rgba(0,0,0,.3),inset 3px 3px 0 rgba(255,255,255,.35)}
+.glow{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none}
+.g1{width:300px;height:300px;background:#ffffff12;right:-60px;top:-60px}
+.g2{width:260px;height:260px;background:#39ff8f1a;left:-60px;bottom:10%}
