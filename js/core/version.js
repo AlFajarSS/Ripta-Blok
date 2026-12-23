@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.6.0', title: 'Mode LAN',
+    items: ['Main bersama lewat kabel LAN (server.js)', 'Lobi perangkat tersambung: tantang & terima', 'Papan lawan tampil langsung, serangan batu antar-pemain', 'Main Lagi (rematch) tanpa kembali ke lobi'] },
   { v: '0.5.0', title: 'Tutorial & Serangan Batu',
     items: ['Tutorial 5 halaman: tujuan, tombol, mode, serangan batu, koin', 'Baris lawan jadi batu yang naik dari bawah', 'Kombo: baris hancur beruntun menambah batu', 'Fitur skill dihapus'] },
   { v: '0.4.1', title: 'Perbaikan suara & serangan',
@@ -27,4 +29,4 @@ Tetris.CHANGELOG = [
 
 Tetris.VERSION = Tetris.CHANGELOG[0].v;
 
-Tetris.ROADMAP = 'Rencana: Mode LAN (ditunda)';
+Tetris.ROADMAP = 'Rencana: menyusul';

@@ -1,0 +1,7 @@
+{
+  "name": "ripta-blok",
+  "version": "0.6.0",
+  "description": "Ripta-Blok - game Tetris pixel dengan mode LAN",
+  "scripts": { "start": "node server.js" },
+  "license": "MIT"
+}
