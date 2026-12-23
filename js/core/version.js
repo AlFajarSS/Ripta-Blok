@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.7.1', title: 'Jeda kunci & tingkat Solo',
+    items: ['Jeda sebelum balok dikunci di dasar (balok meredup)', 'Solo: Santai, Mudah, Sulit, Extreme', 'Rekor terpisah tiap tingkat Solo', 'Tempo musik Santai tetap'] },
   { v: '0.7.0', title: 'Bermain Bersama: Wi-Fi',
     items: ['Menu LAN menjadi Bermain Bersama', 'Pilihan: Online (segera hadir), Wi-Fi, LAN', 'Main lewat Wi-Fi yang sama (HP & komputer)', 'Alamat server tampil otomatis di lobi'] },
   { v: '0.6.0', title: 'Mode LAN',

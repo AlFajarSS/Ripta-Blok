@@ -61,7 +61,7 @@
           <!-- Pilihan mode (muncul setelah klik Main) -->
           <div id="modes" style="display:none">
             <button class="btn" data-mode="solo" data-soon="Mode Solo belum tersedia">
-              Solo<small>Main sendiri, langsung mulai</small></button>
+              Solo<small>Main sendiri: Santai, Mudah, Sulit, Extreme</small></button>
             <button class="btn" data-mode="bot" data-soon="Mode Bot dibuat setelah Solo (v0.3)">
               Lawan Bot<small>Pilih tingkat kesulitan: Mudah / Sedang / Sulit / Master</small></button>
             <button class="btn" data-mode="together">
@@ -76,6 +76,15 @@
             <button class="btn" data-level="hard">Sulit<small>Bot cepat dan jarang salah</small></button>
             <button class="btn" data-level="master">Master<small>Sangat cepat, hampir tanpa salah, melihat balok berikutnya</small></button>
             <button class="btn back" id="backLevels">← Kembali</button>
+          </div>
+
+          <!-- Pilihan tingkat Solo -->
+          <div id="solodiff" style="display:none">
+            <button class="btn" data-diff="santai">Santai<small>Kecepatan tetap dari awal sampai akhir</small></button>
+            <button class="btn" data-diff="mudah">Mudah<small>Makin lama makin cepat, tapi pelan</small></button>
+            <button class="btn" data-diff="sulit">Sulit<small>Percepatan lebih cepat dari Mudah</small></button>
+            <button class="btn" data-diff="extreme">Extreme<small>Sangat cepat, jeda kunci balok singkat</small></button>
+            <button class="btn back" id="backSolo">← Kembali</button>
           </div>
 
           <!-- Bermain Bersama: pilih cara -->

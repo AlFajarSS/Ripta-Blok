@@ -9,7 +9,7 @@ Tetris.features.tutorial = (function () {
       <p>Susun balok yang jatuh supaya membentuk <b>baris penuh tanpa celah</b>. Baris penuh akan hancur dan memberi skor serta <b>koin</b>.</p>
       <p>Permainan berakhir jika tumpukan balok mencapai bagian atas papan.</p>
       <canvas data-demo="pieces" width="462" height="64"></canvas>
-      <p>Ada 7 jenis balok. Makin tinggi level, balok jatuh makin cepat.</p>` },
+      <p>Ada 7 jenis balok. Saat balok sudah menyentuh dasar, ada <b>jeda singkat</b> sebelum terkunci (balok meredup). Manfaatkan untuk menggeser atau memutarnya.</p>` },
 
     { title: '2. Tombol', html: `
       <table class="keytable">
@@ -23,7 +23,7 @@ Tetris.features.tutorial = (function () {
       <p>Di layar sentuh, tombol kontrol muncul di bawah papan.</p>` },
 
     { title: '3. Mode Permainan', html: `
-      <p><b>Solo</b> — main sendiri, kejar skor dan rekor tertinggi.</p>
+      <p><b>Solo</b> — main sendiri dan kejar rekor. Pilih tingkat: <b>Santai</b> (kecepatan tetap), <b>Mudah</b> (makin cepat, pelan), <b>Sulit</b> (makin cepat, lebih cepat dari Mudah), atau <b>Extreme</b> (sangat cepat). Rekor dicatat terpisah tiap tingkat.</p>
       <p><b>Lawan Bot</b> — pilih tingkat kesulitan: <b>Mudah, Sedang, Sulit, Master</b>. Makin tinggi, bot makin cepat dan makin jarang salah menaruh balok.</p>
       <p>Kamu menang jika tumpukan bot penuh lebih dulu. Kamu kalah jika tumpukanmu yang penuh lebih dulu.</p>
       <p><b>Bermain Bersama</b> — lawan pemain asli lewat <b>Wi-Fi</b> yang sama atau <b>kabel LAN</b>. Mode <b>Online</b> (lewat internet) segera hadir.</p>` },
@@ -92,7 +92,7 @@ Tetris.features.tutorial = (function () {
   }
 
   function go(d) { page = Math.max(0, Math.min(PAGES.length - 1, page + d)); render(); }
-  function practice() { root.classList.add('hide'); Tetris.features.solo.start(); }
+  function practice() { root.classList.add('hide'); Tetris.features.solo.play('mudah'); }
 
   function start() {
     if (!root) build();

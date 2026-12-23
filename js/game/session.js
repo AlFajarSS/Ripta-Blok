@@ -3,7 +3,7 @@ Tetris.session = (function () {
   const $ = Tetris.$;
   let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
   let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0, rise = { p: 0, b: 0 };
-  let opp = null, lanMenu = false, sendT = 0;        // khusus mode LAN
+  let opp = null, lanMenu = false, sendT = 0, profile = Tetris.PROFILES.default, diff = 'mudah';        // khusus mode LAN
 
   function build() {
     root = document.createElement('section');
@@ -24,7 +24,7 @@ Tetris.session = (function () {
         </div>
         <div class="g-side">
           <div class="box"><h4>BERIKUT</h4><canvas id="g-next" width="100" height="100"></canvas></div>
-          <div class="box solo-only"><h4>REKOR</h4><div class="stat" id="s-best">0</div></div>
+          <div class="box solo-only"><h4 id="best-title">REKOR</h4><div class="stat" id="s-best">0</div></div>
           <div class="box keys">A/D ←/→ geser<br>W ↑ putar<br>S ↓ turun<br>SPASI jatuh<br>C tahan<br>P/ESC jeda</div>
         </div>
         <div class="g-bot">
@@ -56,7 +56,7 @@ Tetris.session = (function () {
 
   /* ---------- Status ---------- */
   function reset() {
-    P = new Tetris.Game(); state = 'play'; msg.classList.remove('on');
+    P = new Tetris.Game(10, 20, profile); state = 'play'; msg.classList.remove('on');
     P.onOver = () => { if (mode === 'lan') Tetris.net.send({ t: 'over' }); end(false); };
     fxList = []; earned = 0; rise = { p: 0, b: 0 };
     P.onGarbage = k => { rise.p = k * Tetris.render.CELL; };
@@ -67,7 +67,7 @@ Tetris.session = (function () {
       if (combo >= 2) { const r = $('g-p').getBoundingClientRect(); floatText(r.left + r.width / 2, r.top + 60, 'KOMBO x' + combo, false); }
       stats();
     };
-    P.best = 0; try { P.best = +localStorage.getItem('tetris-solo-best') || 0; } catch (e) {}
+    P.best = 0; try { P.best = +localStorage.getItem(bestKey()) || 0; } catch (e) {}
     if (mode === 'bot') {
       B = new Tetris.Game(); bot = new Tetris.AI.Bot(B, cfg);
       P.onAttack = n => { B.pending += n; Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
@@ -84,10 +84,12 @@ Tetris.session = (function () {
     stats();
   }
 
+  const bestKey = () => 'tetris-solo-best' + (mode === 'solo' ? '-' + diff : '');   // rekor terpisah tiap tingkat
+
   function stats() {
     $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
     $('s-coins').textContent = Tetris.save.data.coins;
-    Tetris.music.setLevel(P.level);
+    Tetris.music.setLevel(P.profile.factor < 1 ? P.level : 1);      // Santai: tempo musik tetap
     $('s-best').textContent = Math.max(P.best, P.score);
     if (B) $('b-lines').textContent = 'BARIS ' + B.lines;
     meter.style.height = Math.min(100, P.pending * 8) + '%';
@@ -111,7 +113,7 @@ Tetris.session = (function () {
     state = 'over';
     Tetris.sfx.play(mode !== 'solo' && win ? 'win' : 'over');
     if (mode === 'solo') {
-      if (P.score > P.best) { P.best = P.score; try { localStorage.setItem('tetris-solo-best', P.best); } catch (e) {} }
+      if (P.score > P.best) { P.best = P.score; try { localStorage.setItem(bestKey(), P.best); } catch (e) {} }
       showMsg('GAME OVER', 'Skor: ' + P.score + '<br>Koin: +' + earned, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
     } else {
       showMsg(win ? 'KAMU MENANG!' : 'KAMU KALAH', 'Skor: ' + P.score + '<br>Koin: +' + earned,
@@ -219,12 +221,15 @@ Tetris.session = (function () {
   function start(opts) {
     if (!root) build();
     mode = opts.mode; cfg = Tetris.AI.levels[opts.level]; opp = opts.opp || null;
+    diff = opts.diff || 'mudah';
+    profile = (mode === 'solo' && Tetris.PROFILES[diff]) || Tetris.PROFILES.default;
     root.classList.toggle('vs', mode !== 'solo');
     root.querySelector('.g-board').className = 'g-board fr-' + Tetris.save.data.equip.frame;   // bingkai dari Toko
     $('menu').classList.add('hide');
     root.classList.remove('hide');
     Tetris.music.play('game');
     reset();
+    $('best-title').textContent = mode === 'solo' ? 'REKOR ' + profile.name.toUpperCase() : 'REKOR';
     active = true; last = performance.now();
     document.addEventListener('keydown', onKey);
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);

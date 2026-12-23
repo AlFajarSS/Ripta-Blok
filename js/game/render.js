@@ -94,10 +94,11 @@ Tetris.render = {
 
     if (game.over || !game.cur) return;
     const gy = game.ghostY(), { m, x, y, id } = game.cur;
+    const la = game.lockT > 0 ? 1 - .45 * Math.min(1, game.lockT / game.profile.lock) : 1;   // meredup saat menunggu dikunci
     m.forEach((row, r) => row.forEach((v, c) => {
       if (!v) return;
       if (gy + r >= 0) this.cell(g, (x + c) * C, (gy + r) * C, C, Tetris.COLORS[id], .22);
-      if (y + r >= 0) this.cell(g, (x + c) * C, (y + r) * C, C, Tetris.COLORS[id]);
+      if (y + r >= 0) this.cell(g, (x + c) * C, (y + r) * C, C, Tetris.COLORS[id], la);
     }));
   }
 };

@@ -18,9 +18,19 @@
   Tetris.PIECES = NAMES.map(n => SHAPES[n]);
   Tetris.rotate = rotate;
 
+  // Profil kecepatan: start = jeda awal (ms) tiap turun 1 kotak, factor = pengali per level (1 = tidak berubah),
+  // min = batas tercepat, lock = jeda (ms) sebelum balok dikunci setelah menyentuh dasar.
+  Tetris.PROFILES = {
+    default: { name: 'Normal',  start: 800, factor: .93, min: 150, lock: 800 },     // Lawan Bot & LAN
+    santai:  { name: 'Santai',  start: 800, factor: 1,   min: 800, lock: 1500 },    // kecepatan tetap
+    mudah:   { name: 'Mudah',   start: 800, factor: .96, min: 300, lock: 1000 },    // naik pelan
+    sulit:   { name: 'Sulit',   start: 700, factor: .90, min: 110, lock: 700 },     // naik lebih cepat
+    extreme: { name: 'Extreme', start: 450, factor: .86, min: 45,  lock: 400 }      // sangat cepat
+  };
+
   Tetris.Game = class {
-    constructor(cols = 10, rows = 20) {
-      this.cols = cols; this.rows = rows;
+    constructor(cols = 10, rows = 20, profile) {
+      this.cols = cols; this.rows = rows; this.profile = profile || Tetris.PROFILES.default;
       this.onAttack = null; this.onOver = null; this.onLines = null; this.onGarbage = null;
       this.reset();
     }
@@ -33,8 +43,8 @@
       this.spawn(this.pull());
     }
 
-    // Naik pelan: tiap level sekitar 7% lebih cepat (level 5 ≈ 600ms, level 10 ≈ 417ms, minimal 150ms)
-    get interval() { return Math.max(150, 800 * Math.pow(.93, this.level - 1)); }
+    // Kecepatan jatuh mengikuti profil (lihat Tetris.PROFILES)
+    get interval() { const p = this.profile; return Math.max(p.min, p.start * Math.pow(p.factor, this.level - 1)); }
 
     pull() {
       while (this.queue.length < 5) {
@@ -62,6 +72,7 @@
       const m = clone(Tetris.PIECES[id]);
       this.cur = { id, m, x: Math.floor((this.cols - m.length) / 2), y: id === 0 ? -1 : 0 };
       this.canHold = true;
+      this.lockT = 0; this.resets = 0; this.lowY = this.cur.y; this.acc = 0;
       if (this.collide(m, this.cur.x, this.cur.y)) this.finish();
     }
 
@@ -69,16 +80,22 @@
 
     move(dx, dy) {
       if (this.over || this.collide(this.cur.m, this.cur.x + dx, this.cur.y + dy)) return false;
-      this.cur.x += dx; this.cur.y += dy; return true;
+      this.cur.x += dx; this.cur.y += dy;
+      if (dy > 0 && this.cur.y > this.lowY) { this.lowY = this.cur.y; this.resets = 0; }
+      if (dx) this.bump();
+      return true;
     }
+    // Menggeser/memutar saat sudah di dasar memperpanjang jeda kunci (maksimal 15 kali per posisi)
+    bump() { if (this.lockT > 0 && this.resets < 15) { this.lockT = 0; this.resets++; } }
+    grounded() { return this.collide(this.cur.m, this.cur.x, this.cur.y + 1); }
     turn() {
       if (this.over) return;
       const nm = rotate(this.cur.m);
       for (const [kx, ky] of KICKS) if (!this.collide(nm, this.cur.x + kx, this.cur.y + ky)) {
-        this.cur.m = nm; this.cur.x += kx; this.cur.y += ky; return;
+        this.cur.m = nm; this.cur.x += kx; this.cur.y += ky; this.bump(); return;
       }
     }
-    softDrop() { if (this.move(0, 1)) this.score += 1; else this.lock(); }
+    softDrop() { if (this.move(0, 1)) this.score += 1; }          // di dasar: menunggu jeda kunci
     hardDrop() { let n = 0; while (this.move(0, 1)) n++; this.score += n * 2; this.lock(); }
     holdPiece() {
       if (this.over || !this.canHold) return;
@@ -92,8 +109,14 @@
     // Gravitasi: panggil tiap frame dengan selisih waktu (ms)
     tick(dt) {
       if (this.over) return;
-      this.acc += dt;
-      if (this.acc >= this.interval) { this.acc = 0; if (!this.move(0, 1)) this.lock(); }
+      if (this.grounded()) {                                       // jeda sebelum balok dikunci
+        this.lockT += dt;
+        if (this.lockT >= this.profile.lock) this.lock();
+        return;
+      }
+      this.lockT = 0; this.acc += dt;
+      for (let i = 0; i < 4 && this.acc >= this.interval && !this.over; i++) { this.acc -= this.interval; if (!this.move(0, 1)) break; }
+      if (this.acc > this.interval) this.acc = 0;
     }
 
     lock() {
