@@ -1,7 +1,7 @@
 /* Layar loading: progress bar + tips, lalu memanggil onDone */
 Tetris.loading = {
   tips: [
-    'Hancurkan banyak baris sekaligus untuk mengisi bar skill lebih cepat.',
+    'Hancurkan banyak baris sekaligus untuk mengirim baris batu ke lawan.',
     'Gunakan A/D atau panah kiri/kanan untuk menggeser balok.',
     'Tekan W atau panah atas untuk memutar balok.',
     'Di mode Bot, makin tinggi kesulitan makin jago lawanmu.'

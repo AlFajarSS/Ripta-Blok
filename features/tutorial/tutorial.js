@@ -1,0 +1,107 @@
+/* Tutorial: 5 halaman (tujuan, tombol, mode, serangan batu, koin & toko).
+   Untuk mengubah isi, edit teks di PAGES di bawah. */
+Tetris.features.tutorial = (function () {
+  const $ = Tetris.$;
+  let root, page = 0;
+
+  const PAGES = [
+    { title: '1. Tujuan', html: `
+      <p>Susun balok yang jatuh supaya membentuk <b>baris penuh tanpa celah</b>. Baris penuh akan hancur dan memberi skor serta <b>koin</b>.</p>
+      <p>Permainan berakhir jika tumpukan balok mencapai bagian atas papan.</p>
+      <canvas data-demo="pieces" width="462" height="64"></canvas>
+      <p>Ada 7 jenis balok. Makin tinggi level, balok jatuh makin cepat.</p>` },
+
+    { title: '2. Tombol', html: `
+      <table class="keytable">
+        <tr><td><kbd>A</kbd><kbd>D</kbd> atau <kbd>←</kbd><kbd>→</kbd></td><td>Geser balok kiri / kanan</td></tr>
+        <tr><td><kbd>W</kbd> atau <kbd>↑</kbd></td><td>Putar balok</td></tr>
+        <tr><td><kbd>S</kbd> atau <kbd>↓</kbd></td><td>Turun lebih cepat</td></tr>
+        <tr><td><kbd>SPASI</kbd></td><td>Jatuhkan balok langsung</td></tr>
+        <tr><td><kbd>C</kbd> atau <kbd>SHIFT</kbd></td><td>Simpan balok (Tahan), sekali per balok</td></tr>
+        <tr><td><kbd>P</kbd> atau <kbd>ESC</kbd></td><td>Jeda</td></tr>
+      </table>
+      <p>Di layar sentuh, tombol kontrol muncul di bawah papan.</p>` },
+
+    { title: '3. Mode Permainan', html: `
+      <p><b>Solo</b> — main sendiri, kejar skor dan rekor tertinggi.</p>
+      <p><b>Lawan Bot</b> — pilih tingkat kesulitan: <b>Mudah, Sedang, Sulit, Master</b>. Makin tinggi, bot makin cepat dan makin jarang salah menaruh balok.</p>
+      <p>Kamu menang jika tumpukan bot penuh lebih dulu. Kamu kalah jika tumpukanmu yang penuh lebih dulu.</p>
+      <p><b>Bermain Bersama (LAN)</b> — segera hadir.</p>` },
+
+    { title: '4. Serangan Batu', html: `
+      <p>Di mode Lawan Bot, hancurkan <b>banyak baris sekaligus</b> untuk mengirim baris <b>BATU</b> ke lawan. Batu naik dari dasar papan lawan dan menutupi ruang geraknya.</p>
+      <canvas data-demo="stone" width="150" height="75"></canvas>
+      <p>2 baris = 1 batu, 3 baris = 2 batu, 4 baris = 4 batu. Menghancurkan baris <b>beruntun (kombo)</b> menambah batu lagi.</p>
+      <p>Batu yang akan masuk ke papanmu terlihat sebagai <b>bar merah</b> di kiri papan. Hancurkan baris sebelum balok mendarat untuk membatalkannya. Tiap baris batu punya satu lubang.</p>` },
+
+    { title: '5. Koin & Toko', html: `
+      <p>Tiap <b>1 baris</b> yang kamu hancurkan memberi <b>10 koin</b>.</p>
+      <p>Belanjakan koin di <b>Toko</b>: tema latar, skin balok, efek hancur baris, dan bingkai papan. Harga mulai dari <b>500 koin</b>, makin bagus makin mahal.</p>
+      <p>Siap mencoba? Tekan tombol di bawah untuk langsung main Solo.</p>` }
+  ];
+
+  function build() {
+    root = document.createElement('section');
+    root.id = 'tutorial'; root.className = 'screen hide';
+    root.innerHTML = `
+      <div class="tut-box">
+        <div class="tut-head"><h2>TUTORIAL</h2><span id="tut-title"></span></div>
+        <div class="tut-page" id="tut-page"></div>
+        <div class="dots" id="tut-dots"></div>
+        <div class="tut-nav">
+          <button class="btn" id="tut-prev">◀ Kembali</button>
+          <button class="btn" id="tut-next">Lanjut ▶</button>
+        </div>
+        <button class="btn back" id="tut-exit">← Menu</button>
+      </div>`;
+    document.body.appendChild(root);
+    $('tut-prev').onclick = () => go(-1);
+    $('tut-next').onclick = () => (page === PAGES.length - 1 ? practice() : go(1));
+    $('tut-exit').onclick = stop;
+    document.addEventListener('keydown', e => {
+      if (root.classList.contains('hide')) return;
+      if (e.key === 'Escape') stop();
+      else if (e.key === 'ArrowLeft') go(-1);
+      else if (e.key === 'ArrowRight') go(1);
+    });
+  }
+
+  function demos() {
+    root.querySelectorAll('canvas[data-demo]').forEach(c => {
+      const g = c.getContext('2d');
+      if (c.dataset.demo === 'pieces') {
+        Tetris.PIECES.forEach((m, id) => m.forEach((row, r) => row.forEach((v, col) => {
+          if (v) Tetris.render.cell(g, id * 66 + 6 + col * 14, 8 + r * 14, 14, Tetris.COLORS[id], 1, 'default');
+        })));
+      } else {                                                  // contoh papan dengan baris batu
+        for (let r = 0; r < 5; r++) for (let col = 0; col < 10; col++) {
+          if (r >= 3) { if (col !== 4) Tetris.render.stone(g, col * 15, r * 15, 15); }
+          else if (r === 2 && col < 6) Tetris.render.cell(g, col * 15, r * 15, 15, Tetris.COLORS[(col + 2) % 7], 1, 'default');
+        }
+      }
+    });
+  }
+
+  function render() {
+    $('tut-page').innerHTML = PAGES[page].html;
+    $('tut-title').textContent = PAGES[page].title;
+    $('tut-dots').innerHTML = PAGES.map((_, i) => `<i class="${i === page ? 'on' : ''}"></i>`).join('');
+    $('tut-prev').disabled = page === 0;
+    $('tut-next').textContent = page === PAGES.length - 1 ? 'Coba Main ▶' : 'Lanjut ▶';
+    demos();
+  }
+
+  function go(d) { page = Math.max(0, Math.min(PAGES.length - 1, page + d)); render(); }
+  function practice() { root.classList.add('hide'); Tetris.features.solo.start(); }
+
+  function start() {
+    if (!root) build();
+    page = 0;
+    $('menu').classList.add('hide');
+    root.classList.remove('hide');
+    render();
+  }
+  function stop() { root.classList.add('hide'); Tetris.menu.show(); }
+
+  return { start, stop };
+})();

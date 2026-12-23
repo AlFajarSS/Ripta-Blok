@@ -21,7 +21,7 @@
   Tetris.Game = class {
     constructor(cols = 10, rows = 20) {
       this.cols = cols; this.rows = rows;
-      this.onAttack = null; this.onOver = null; this.onLines = null;
+      this.onAttack = null; this.onOver = null; this.onLines = null; this.onGarbage = null;
       this.reset();
     }
 
@@ -29,7 +29,7 @@
       this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
       this.bag = []; this.queue = []; this.hold = null; this.canHold = true;
       this.score = 0; this.lines = 0; this.level = 1;
-      this.over = false; this.pending = 0; this.acc = 0;
+      this.over = false; this.pending = 0; this.acc = 0; this.combo = 0;
       this.spawn(this.pull());
     }
 
@@ -110,11 +110,12 @@
         const data = rows.map(r => this.grid[r].slice());
         this.grid = this.grid.filter((_, r) => !rows.includes(r));
         while (this.grid.length < this.rows) this.grid.unshift(Array(this.cols).fill(0));
-        if (this.onLines) this.onLines(n, rows, data);       // koin & efek
+        if (this.onLines) this.onLines(n, rows, data, this.combo + 1);   // koin, efek, kombo
       }
       if (n) { this.score += LINE_SCORE[n] * this.level; this.lines += n; this.level = Math.floor(this.lines / 10) + 1; }
 
-      let out = ATTACK[n];                                      // serangan: dibatalkan dulu oleh sampah yang masuk
+      this.combo = n ? this.combo + 1 : 0;                      // kombo: baris hancur beruntun
+      let out = ATTACK[n] + (n && this.combo >= 2 ? Math.floor(this.combo / 2) : 0);                                      // serangan: dibatalkan dulu oleh sampah yang masuk
       if (out && this.pending) { const c = Math.min(out, this.pending); out -= c; this.pending -= c; }
       if (out && this.onAttack) this.onAttack(out);
 
@@ -131,6 +132,7 @@
         const row = Array(this.cols).fill(GARBAGE); row[hole] = 0;
         this.grid.push(row);
       }
+      if (this.onGarbage) this.onGarbage(k);
     }
   };
 })();

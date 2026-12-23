@@ -2,7 +2,7 @@
 Tetris.session = (function () {
   const $ = Tetris.$;
   let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
-  let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0;
+  let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0, rise = { p: 0, b: 0 };
 
   function build() {
     root = document.createElement('section');
@@ -57,11 +57,13 @@ Tetris.session = (function () {
   function reset() {
     P = new Tetris.Game(); state = 'play'; msg.classList.remove('on');
     P.onOver = () => end(false);
-    fxList = []; earned = 0;
-    P.onLines = (n, rows, data) => {                           // 10 koin per baris + efek hancur
+    fxList = []; earned = 0; rise = { p: 0, b: 0 };
+    P.onGarbage = k => { rise.p = k * Tetris.render.CELL; };
+    P.onLines = (n, rows, data, combo) => {                           // 10 koin per baris + efek hancur
       earned += n * 10; Tetris.save.addCoins(n * 10);
       Tetris.fx.add(fxList, rows, data, Tetris.save.data.equip.fx, Tetris.render.CELL);
       Tetris.sfx.play('clear', n);
+      if (combo >= 2) { const r = $('g-p').getBoundingClientRect(); floatText(r.left + r.width / 2, r.top + 60, 'KOMBO x' + combo, false); }
       stats();
     };
     P.best = 0; try { P.best = +localStorage.getItem('tetris-solo-best') || 0; } catch (e) {}
@@ -70,6 +72,7 @@ Tetris.session = (function () {
       P.onAttack = n => { B.pending += n; Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
       B.onAttack = n => { P.pending += n; Tetris.sfx.play('hit', n);    attackFx($('g-b'), $('g-p'), n, true); };
       B.onOver = () => end(true);
+      B.onGarbage = k => { rise.b = k * Tetris.render.CELL; };
       $('g-botname').textContent = 'BOT ' + cfg.name.toUpperCase();
     } else { B = bot = null; }
     stats();
@@ -124,8 +127,11 @@ Tetris.session = (function () {
   function hit(el, x, y, n, bad) {
     el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
     setTimeout(() => el.classList.remove('hit'), 320);
+    floatText(x, y, bad ? 'AWAS! BATU +' + n : 'BATU +' + n, bad);
+  }
+  function floatText(x, y, text, bad) {
     const t = document.createElement('div');
-    t.className = 'atk' + (bad ? ' bad' : ''); t.textContent = (bad ? 'AWAS! +' : 'SERANG! +') + n;
+    t.className = 'atk' + (bad ? ' bad' : ''); t.textContent = text;
     t.style.left = x + 'px'; t.style.top = y + 'px';
     document.body.appendChild(t); setTimeout(() => t.remove(), 950);
   }
@@ -144,9 +150,10 @@ Tetris.session = (function () {
       P.tick(dt);
       if (B) { bot.update(dt); B.tick(dt); }
     }
-    Tetris.render.board(pctx, P);
+    rise.p = Math.max(0, rise.p - dt * .25); rise.b = Math.max(0, rise.b - dt * .25);
+    Tetris.render.board(pctx, P, rise.p);
     Tetris.fx.step(fxList, dt); Tetris.fx.draw(pctx, fxList);
-    if (B) Tetris.render.board(bctx, B);
+    if (B) Tetris.render.board(bctx, B, rise.b);
     Tetris.render.preview(holdCtx, P.hold);
     Tetris.render.preview(nextCtx, P.queue[0]);
     if ((statT += dt) > 100) { statT = 0; stats(); }

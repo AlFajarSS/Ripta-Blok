@@ -49,6 +49,16 @@ Tetris.render = {
     }
   },
 
+  // Baris batu (serangan lawan)
+  stone(g, x, y, s) {
+    g.fillStyle = '#6f6f7a'; g.fillRect(x, y, s, s);
+    g.fillStyle = '#8c8c98'; g.fillRect(x, y, s, 2); g.fillRect(x, y, 2, s);
+    g.fillStyle = '#4a4a54'; g.fillRect(x, y + s - 2, s, 2); g.fillRect(x + s - 2, y, 2, s);
+    g.fillStyle = '#5a5a65'; g.fillRect(x + s * .2, y + s * .25, s * .25, s * .2); g.fillRect(x + s * .6, y + s * .6, s * .22, s * .2);
+    g.strokeStyle = '#3a3a42'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x + s * .55, y + 2); g.lineTo(x + s * .45, y + s * .45); g.lineTo(x + s * .62, y + s * .72); g.stroke();
+  },
+
   cell(g, x, y, s, color, alpha, skin) {
     g.save();
     g.globalAlpha = alpha || 1;
@@ -68,14 +78,19 @@ Tetris.render = {
   },
 
   // Papan permainan lengkap (kotak, bayangan, balok aktif)
-  board(g, game) {
+  board(g, game, rise) {
     const C = this.CELL, W = game.cols * C, H = game.rows * C;
     g.clearRect(0, 0, W, H);
     g.strokeStyle = 'rgba(255,255,255,.05)';
     for (let i = 1; i < game.cols; i++) { g.beginPath(); g.moveTo(i * C, 0); g.lineTo(i * C, H); g.stroke(); }
     for (let i = 1; i < game.rows; i++) { g.beginPath(); g.moveTo(0, i * C); g.lineTo(W, i * C); g.stroke(); }
 
-    game.grid.forEach((row, r) => row.forEach((v, c) => { if (v) this.cell(g, c * C, r * C, C, this.color(v)); }));
+    g.save(); g.translate(0, rise || 0);                       // rise: baris batu "naik" dari bawah
+    game.grid.forEach((row, r) => row.forEach((v, c) => {
+      if (!v) return;
+      if (v === 8) this.stone(g, c * C, r * C, C); else this.cell(g, c * C, r * C, C, this.color(v));
+    }));
+    g.restore();
 
     if (game.over || !game.cur) return;
     const gy = game.ghostY(), { m, x, y, id } = game.cur;
