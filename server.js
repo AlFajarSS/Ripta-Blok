@@ -10,7 +10,21 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=u
   '.json': 'application/json', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.m4a': 'audio/mp4',
   '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.md': 'text/plain; charset=utf-8' };
 
+function lanAddresses() {                                   // alamat IP komputer ini (untuk ditampilkan ke pemain lain)
+  const out = [], nets = os.networkInterfaces();
+  Object.keys(nets).forEach(n => nets[n].forEach(i => {
+    if (i.family !== 'IPv4' || i.internal) return;
+    const kind = /wi-?fi|wlan|wireless|^wl/i.test(n) ? 'wifi' : /eth|lan|^en\d/i.test(n) ? 'lan' : 'other';
+    out.push({ name: n, ip: i.address, kind, url: 'http://' + i.address + ':' + PORT });
+  }));
+  return out;
+}
+
 const server = http.createServer((req, res) => {
+  if (req.url.split('?')[0] === '/info') {
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ port: PORT, addresses: lanAddresses() }));
+  }
   let p; try { p = decodeURIComponent(req.url.split('?')[0]); } catch (e) { res.writeHead(400); return res.end(); }
   if (p.endsWith('/')) p += 'index.html';
   const file = path.normalize(path.join(ROOT, p));
@@ -133,10 +147,8 @@ function handle(c, m) {
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n=== Ripta-Blok Server berjalan ===\n');
   console.log('Buka alamat ini di browser SEMUA pemain (termasuk komputer ini):\n');
-  const nets = os.networkInterfaces(); let found = false;
-  Object.keys(nets).forEach(n => nets[n].forEach(i => {
-    if (i.family === 'IPv4' && !i.internal) { console.log('   http://' + i.address + ':' + PORT + '    (' + n + ')'); found = true; }
-  }));
-  if (!found) console.log('   (belum ada jaringan terdeteksi — pasang kabel LAN dulu)');
+  const list = lanAddresses(), label = { wifi: 'Wi-Fi', lan: 'Kabel LAN', other: 'Jaringan' }; let found = list.length > 0;
+  list.forEach(a => console.log('   ' + a.url + '    (' + label[a.kind] + ': ' + a.name + ')'));
+  if (!found) console.log('   (belum ada jaringan terdeteksi — sambungkan Wi-Fi atau kabel LAN dulu)');
   console.log('\nTekan Ctrl+C untuk berhenti.\n');
 });

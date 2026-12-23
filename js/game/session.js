@@ -162,7 +162,7 @@ Tetris.session = (function () {
         if (state === 'play') { end(true); showMsg('KAMU MENANG!', 'Lawan keluar dari pertandingan', [['Keluar', 'exit']]); }
         else showMsg('LAWAN KELUAR', '', [['Keluar', 'exit']]);
         break;
-      case 'lost': state = 'over'; showMsg('KONEKSI TERPUTUS', 'Periksa kabel LAN', [['Keluar', 'exit']]); break;
+      case 'lost': state = 'over'; showMsg('KONEKSI TERPUTUS', 'Periksa koneksi jaringan', [['Keluar', 'exit']]); break;
       case 'rematchreq': Tetris.ui.toast('Lawan mengajak main lagi'); break;
       case 'start': if (state === 'over') reset(); break;
     }

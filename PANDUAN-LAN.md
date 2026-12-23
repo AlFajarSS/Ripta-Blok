@@ -1,6 +1,16 @@
-# Panduan Main LAN — Ripta-Blok
+# Panduan Bermain Bersama (Wi-Fi & LAN) — Ripta-Blok
 
 Yang dibutuhkan: 2 komputer, 1 kabel LAN (Ethernet), dan **Node.js** di komputer yang jadi HOST.
+
+## Pilih cara: Wi-Fi atau kabel LAN
+- **Wi-Fi:** semua perangkat tersambung ke Wi-Fi yang sama (atau hotspot HP). Lewati bagian B, langsung ke C dan D.
+  Pemain lain boleh memakai HP atau tablet; hanya HOST yang harus komputer dengan Node.js.
+  Menu: Main → Bermain Bersama → Menggunakan Wi-Fi.
+- **Kabel LAN:** ikuti bagian B. Menu: Main → Bermain Bersama → Menggunakan LAN.
+- **Online (lewat internet):** segera hadir.
+
+Catatan Wi-Fi: Wi-Fi umum atau "Wi-Fi Tamu" (kafe, kampus, hotel) sering memblokir komunikasi antar-perangkat.
+Jika alamat host tidak terbuka dari perangkat lain, pakai Wi-Fi rumah atau nyalakan hotspot dari HP.
 
 ## A. Persiapan (sekali saja)
 1. Di komputer **HOST**, pasang Node.js (versi LTS) dari https://nodejs.org lalu restart komputer.
@@ -29,7 +39,7 @@ Saat Windows menanyakan izin firewall, pilih **Izinkan akses** (jaringan Pribadi
 ## D. Main
 1. **Semua pemain** (termasuk HOST) membuka alamat dari jendela server di browser.
    - Pemain 2 mengetik alamat itu di browser, misalnya `http://192.168.10.1:3000`
-2. Menu → **Main** → **Bermain Bersama (LAN)** → isi nama → **Sambungkan**.
+2. Menu → **Main** → **Bermain Bersama** → **Menggunakan Wi-Fi** (atau **Menggunakan LAN**) → isi nama → **Sambungkan**.
 3. Satu pemain menekan **Tantang** pada nama lawan; lawan menekan **Terima**.
 4. Pertandingan dimulai. Hancurkan banyak baris untuk mengirim batu ke lawan.
 

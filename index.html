@@ -64,8 +64,8 @@
               Solo<small>Main sendiri, langsung mulai</small></button>
             <button class="btn" data-mode="bot" data-soon="Mode Bot dibuat setelah Solo (v0.3)">
               Lawan Bot<small>Pilih tingkat kesulitan: Mudah / Sedang / Sulit / Master</small></button>
-            <button class="btn" data-mode="lan" data-soon="Mode LAN dibuat paling akhir (v0.5)">
-              Bermain Bersama (LAN)<small>Sambungkan kabel LAN, lawan pemain asli</small></button>
+            <button class="btn" data-mode="together">
+              Bermain Bersama<small>Online, Wi-Fi, atau kabel LAN</small></button>
             <button class="btn back" id="back">← Kembali</button>
           </div>
 
@@ -76,6 +76,15 @@
             <button class="btn" data-level="hard">Sulit<small>Bot cepat dan jarang salah</small></button>
             <button class="btn" data-level="master">Master<small>Sangat cepat, hampir tanpa salah, melihat balok berikutnya</small></button>
             <button class="btn back" id="backLevels">← Kembali</button>
+          </div>
+
+          <!-- Bermain Bersama: pilih cara -->
+          <div id="together" style="display:none">
+            <button class="btn soon" data-mode="online" data-soon="Mode Online segera hadir">
+              Online<small><span class="tag">COMING SOON</span> Main lewat internet</small></button>
+            <button class="btn" data-net="wifi">Menggunakan Wi-Fi<small>Satu jaringan Wi-Fi yang sama (HP &amp; komputer)</small></button>
+            <button class="btn" data-net="lan">Menggunakan LAN<small>Sambungkan kabel LAN</small></button>
+            <button class="btn back" id="backTogether">← Kembali</button>
           </div>
         </div>
         <div class="chin"><span>RIPTA-BLOK 95</span><span class="leds"><i></i><i class="p"></i></span></div>

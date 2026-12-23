@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.7.0', title: 'Bermain Bersama: Wi-Fi',
+    items: ['Menu LAN menjadi Bermain Bersama', 'Pilihan: Online (segera hadir), Wi-Fi, LAN', 'Main lewat Wi-Fi yang sama (HP & komputer)', 'Alamat server tampil otomatis di lobi'] },
   { v: '0.6.0', title: 'Mode LAN',
     items: ['Main bersama lewat kabel LAN (server.js)', 'Lobi perangkat tersambung: tantang & terima', 'Papan lawan tampil langsung, serangan batu antar-pemain', 'Main Lagi (rematch) tanpa kembali ke lobi'] },
   { v: '0.5.0', title: 'Tutorial & Serangan Batu',

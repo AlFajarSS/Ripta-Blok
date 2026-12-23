@@ -2,7 +2,7 @@
    Alur: layar panduan kabel -> sambungkan -> daftar perangkat -> tantang/terima -> main. */
 Tetris.features.lan = (function () {
   const $ = Tetris.$;
-  let root, ws = null, me = null, players = [], inviteFrom = null, closing = false, opened = false;
+  let kind = 'lan', root, ws = null, me = null, players = [], inviteFrom = null, closing = false, opened = false;
 
   // Dipakai session.js untuk mengirim data ke lawan
   Tetris.net = { send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } };
@@ -12,12 +12,11 @@ Tetris.features.lan = (function () {
     root.id = 'lan'; root.className = 'screen hide';
     root.innerHTML = `
       <div class="lan-box">
-        <h2>MAIN BERSAMA (LAN)</h2>
+        <h2 id="lan-title">MAIN BERSAMA</h2>
 
         <div id="lan-cable">
-          <p><b>1.</b> Colok kabel LAN ke kedua perangkat (langsung, atau lewat router/switch yang sama).</p>
-          <p><b>2.</b> Di perangkat HOST jalankan <b>server.js</b>. Perangkat lain membuka alamat yang tampil di layar host.</p>
-          <p><b>3.</b> Isi namamu, lalu tekan Sambungkan.</p>
+          <div id="lan-guide"></div>
+          <div class="lan-addr"></div>
           <input id="lan-name" maxlength="14" placeholder="Namamu" autocomplete="off">
           <div class="lan-status" id="lan-net"></div>
           <div class="lan-status warn" id="lan-status"></div>
@@ -35,6 +34,7 @@ Tetris.features.lan = (function () {
 
         <div id="lan-lobby">
           <p id="lan-me"></p>
+          <div class="lan-addr"></div>
           <h4>PERANGKAT TERSAMBUNG</h4>
           <div id="lan-list"></div>
           <div class="lan-status" id="lan-note"></div>
@@ -53,7 +53,7 @@ Tetris.features.lan = (function () {
     $('lan-no').onclick = () => { Tetris.net.send({ t: 'decline', from: inviteFrom }); $('lan-invite').style.display = 'none'; inviteFrom = null; };
 
     addEventListener('online', netStatus);
-    addEventListener('offline', () => { netStatus(); Tetris.ui.toast('Jaringan terputus. Periksa kabel LAN!'); });
+    addEventListener('offline', () => { netStatus(); Tetris.ui.toast('Jaringan terputus. Periksa koneksimu!'); });
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !root.classList.contains('hide') && !Tetris.session.isActive()) exit();
     });
@@ -63,7 +63,8 @@ Tetris.features.lan = (function () {
     ['lan-cable', 'lan-noserver', 'lan-lobby'].forEach(p => { $(p).style.display = p === id ? 'block' : 'none'; });
   }
   function netStatus() {
-    $('lan-net').textContent = navigator.onLine ? '✓ Jaringan aktif' : '✗ Tidak ada jaringan — periksa kabel LAN';
+    const type = navigator.connection && navigator.connection.type ? ' (' + navigator.connection.type + ')' : '';
+    $('lan-net').textContent = navigator.onLine ? '✓ Jaringan aktif' + type : '✗ Tidak ada jaringan — periksa ' + (kind === 'wifi' ? 'Wi-Fi' : 'kabel LAN');
     $('lan-net').classList.toggle('bad', !navigator.onLine);
   }
 
@@ -88,8 +89,8 @@ Tetris.features.lan = (function () {
       if (Tetris.session.isActive()) Tetris.session.onNet({ t: 'lost' });
       else { panel('lan-cable'); }
       $('lan-status').textContent = opened
-        ? 'Koneksi terputus. Periksa kabel LAN dan pastikan server.js masih berjalan.'
-        : 'Tidak bisa tersambung ke server. Pastikan server.js berjalan di komputer host dan kabel terpasang.';
+        ? 'Koneksi terputus. Periksa koneksi jaringan dan pastikan server.js masih berjalan.'
+        : 'Tidak bisa tersambung ke server. Pastikan server.js berjalan di komputer host dan ' + (kind === 'wifi' ? 'semua perangkat memakai Wi-Fi yang sama.' : 'kabel terpasang.');
     };
   }
 
@@ -134,9 +135,39 @@ Tetris.features.lan = (function () {
     });
   }
 
+  /* ---------- Panduan & alamat ---------- */
+  function guide() {
+    const wifi = kind === 'wifi';
+    $('lan-title').textContent = wifi ? 'MAIN LEWAT WI-FI' : 'MAIN LEWAT KABEL LAN';
+    $('lan-guide').innerHTML = wifi ? `
+      <p><b>1.</b> Sambungkan semua perangkat ke <b>Wi-Fi yang sama</b> (boleh juga hotspot dari HP).</p>
+      <p><b>2.</b> Di komputer HOST jalankan <b>server.js</b>. Pemain lain (HP, tablet, atau laptop) membuka alamat host di browser.</p>
+      <p><b>3.</b> Isi namamu, lalu tekan Sambungkan.</p>
+      <p class="muted">Wi-Fi umum/tamu sering memblokir antar-perangkat. Jika alamat tidak terbuka, pakai Wi-Fi rumah atau hotspot HP.</p>` : `
+      <p><b>1.</b> Colok kabel LAN ke kedua perangkat (langsung, atau lewat router/switch yang sama).</p>
+      <p><b>2.</b> Di perangkat HOST jalankan <b>server.js</b>. Perangkat lain membuka alamat yang tampil di layar host.</p>
+      <p><b>3.</b> Isi namamu, lalu tekan Sambungkan.</p>`;
+    addresses();
+  }
+  // Alamat server dibaca dari server.js (/info) supaya pemain lain tahu alamat yang harus dibuka
+  function addresses() {
+    const els = document.querySelectorAll('.lan-addr');
+    els.forEach(el => { el.textContent = ''; });
+    if (!/^https?:$/.test(location.protocol)) return;
+    fetch('/info').then(r => r.json()).then(info => {
+      let list = info.addresses.filter(a => a.kind === kind);
+      if (!list.length) list = info.addresses;
+      const txt = list.length ? 'Alamat untuk pemain lain: ' + list.map(a => a.url).join('  atau  ')
+                              : 'Alamat belum terdeteksi — pastikan komputer host tersambung ke jaringan.';
+      els.forEach(el => { el.textContent = txt; });
+    }).catch(() => {});
+  }
+
   /* ---------- Navigasi ---------- */
-  function start() {
+  function start(k) {
+    kind = k === 'wifi' ? 'wifi' : 'lan';
     if (!root) build();
+    guide();
     $('menu').classList.add('hide');
     root.classList.remove('hide');
     Tetris.music.play('lobby');
@@ -150,7 +181,7 @@ Tetris.features.lan = (function () {
   function exit() {
     closing = true; if (ws) ws.close(); ws = null;
     root.classList.add('hide');
-    Tetris.menu.show(); Tetris.menu.showModes();
+    Tetris.menu.show(); Tetris.menu.showTogether();
   }
 
   // Dipanggil session.js saat keluar dari pertandingan

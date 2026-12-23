@@ -4,7 +4,7 @@ Repositori: https://github.com/AlFajarSS/Ripta-Blok
 
 Game Tetris bergaya pixel art dengan tema hitam + neon hijau. Dibuat bertahap, satu fitur per versi.
 
-**Versi saat ini: v0.6.0** (loading, menu, Solo, Lawan Bot, musik, Toko & koin)
+**Versi saat ini: v0.7.0** (loading, menu, Solo, Lawan Bot, musik, Toko & koin)
 
 ## Cara menjalankan
 Buka `index.html` di browser (klik dua kali). Tidak perlu instalasi.
@@ -25,7 +25,7 @@ tetris-game/
 │   ├── game.css          Layar permainan
 │   ├── shop.css          Toko
 │   ├── tutorial.css      Tutorial
-│   ├── lan.css           Mode LAN
+│   ├── lan.css           Bermain Bersama (Wi-Fi & LAN)
 │   └── effects.css       Semua animasi/efek
 ├── js/                   Semua logika (JavaScript)
 │   ├── core/             config, save (koin & item), items (katalog Toko), theme, version, ui
