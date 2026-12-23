@@ -33,7 +33,8 @@
       this.spawn(this.pull());
     }
 
-    get interval() { return Math.max(90, 800 - (this.level - 1) * 70); }
+    // Naik pelan: tiap level sekitar 7% lebih cepat (level 5 ≈ 600ms, level 10 ≈ 417ms, minimal 150ms)
+    get interval() { return Math.max(150, 800 * Math.pow(.93, this.level - 1)); }
 
     pull() {
       while (this.queue.length < 5) {

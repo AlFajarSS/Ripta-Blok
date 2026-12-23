@@ -7,6 +7,7 @@ Tetris.menu = {
     Tetris.$('loading').classList.add('hide');
     Tetris.$('menu').classList.remove('hide');
     Tetris.$('menu-coins').textContent = Tetris.save.data.coins;
+    Tetris.music.play('lobby');
     Tetris.$('play').focus();
   },
 

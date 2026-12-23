@@ -45,3 +45,13 @@
 .fr-gold{--fb:linear-gradient(135deg,#fff2a8,#ffd24d 40%,#b8860b);--fs:0 0 28px #ffd24dbb,8px 8px 0 3px #000}
 .fr-rainbow{--fb:linear-gradient(90deg,#ff5f7a,#ffd24d,#39ff8f,#4de1ff,#b57bff,#ff5f7a);--fs:0 0 28px #ffffff55,8px 8px 0 3px #000}
 .g-board.fr-rainbow,.fprev.fr-rainbow{background-size:300% 100%}
+
+/* Efek serangan */
+.shot{position:fixed;width:10px;height:10px;z-index:15;pointer-events:none;background:#ff5f7a;
+  box-shadow:0 0 10px #ff5f7a,inset -2px -2px 0 #0004,inset 2px 2px 0 #fff6}
+.hit{animation:shake .3s steps(6);filter:drop-shadow(0 0 14px #ff5f7a) brightness(1.4)}
+@keyframes shake{20%{transform:translate(-5px,2px)}40%{transform:translate(5px,-2px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(4px,2px)}}
+.atk{position:fixed;z-index:16;pointer-events:none;font-size:13px;color:var(--neon);text-shadow:2px 2px 0 #000;
+  transform:translate(-50%,-50%);animation:atkup .9s steps(9) forwards;white-space:nowrap}
+.atk.bad{color:#ff5f7a}
+@keyframes atkup{to{transform:translate(-50%,-130px);opacity:0}}

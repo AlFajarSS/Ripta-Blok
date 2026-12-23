@@ -61,13 +61,14 @@ Tetris.session = (function () {
     P.onLines = (n, rows, data) => {                           // 10 koin per baris + efek hancur
       earned += n * 10; Tetris.save.addCoins(n * 10);
       Tetris.fx.add(fxList, rows, data, Tetris.save.data.equip.fx, Tetris.render.CELL);
+      Tetris.sfx.play('clear', n);
       stats();
     };
     P.best = 0; try { P.best = +localStorage.getItem('tetris-solo-best') || 0; } catch (e) {}
     if (mode === 'bot') {
       B = new Tetris.Game(); bot = new Tetris.AI.Bot(B, cfg);
-      P.onAttack = n => { B.pending += n; };
-      B.onAttack = n => { P.pending += n; };
+      P.onAttack = n => { B.pending += n; Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
+      B.onAttack = n => { P.pending += n; Tetris.sfx.play('hit', n);    attackFx($('g-b'), $('g-p'), n, true); };
       B.onOver = () => end(true);
       $('g-botname').textContent = 'BOT ' + cfg.name.toUpperCase();
     } else { B = bot = null; }
@@ -77,6 +78,7 @@ Tetris.session = (function () {
   function stats() {
     $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
     $('s-coins').textContent = Tetris.save.data.coins;
+    Tetris.music.setLevel(P.level);
     $('s-best').textContent = Math.max(P.best, P.score);
     if (B) $('b-lines').textContent = 'BARIS ' + B.lines;
     meter.style.height = Math.min(100, P.pending * 8) + '%';
@@ -93,6 +95,7 @@ Tetris.session = (function () {
   function end(win) {
     if (state === 'over') return;
     state = 'over';
+    Tetris.sfx.play(mode === 'bot' && win ? 'win' : 'over');
     if (mode === 'solo') {
       if (P.score > P.best) { P.best = P.score; try { localStorage.setItem('tetris-solo-best', P.best); } catch (e) {} }
       showMsg('GAME OVER', 'Skor: ' + P.score + '<br>Koin: +' + earned, [['Main Lagi', 'restart'], ['Keluar', 'exit']]);
@@ -101,10 +104,36 @@ Tetris.session = (function () {
     }
     stats();
   }
+  function dropIt() { P.hardDrop(); Tetris.sfx.play('drop'); }
+
+  // Efek serangan: peluru pixel terbang dari papan penyerang ke papan target, lalu target bergetar
+  function attackFx(fromEl, toEl, n, toPlayer) {
+    const a = fromEl.getBoundingClientRect(), b = toEl.getBoundingClientRect();
+    const ax = a.left + a.width / 2, ay = a.top + a.height / 2, bx = b.left + b.width / 2, by = b.top + b.height / 2;
+    const count = Math.min(n, 4) + 2;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('i'); s.className = 'shot';
+      s.style.left = ax + 'px'; s.style.top = ay + 'px';
+      document.body.appendChild(s);
+      const dx = bx - ax + (Math.random() - .5) * 50, dy = by - ay + (Math.random() - .5) * 120;
+      const an = s.animate([{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.6)`, opacity: .9 }],
+        { duration: 400 + i * 40, delay: i * 50, easing: 'ease-in' });
+      an.onfinish = () => { s.remove(); if (i === 0) hit(toEl, bx, by, n, toPlayer); };
+    }
+  }
+  function hit(el, x, y, n, bad) {
+    el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
+    setTimeout(() => el.classList.remove('hit'), 320);
+    const t = document.createElement('div');
+    t.className = 'atk' + (bad ? ' bad' : ''); t.textContent = (bad ? 'AWAS! +' : 'SERANG! +') + n;
+    t.style.left = x + 'px'; t.style.top = y + 'px';
+    document.body.appendChild(t); setTimeout(() => t.remove(), 950);
+  }
+
   const MSG = { resume, restart: () => reset(), exit: () => stop() };
   const ACT = {
     left: () => P.move(-1, 0), right: () => P.move(1, 0), down: () => P.softDrop(),
-    rotate: () => P.turn(), drop: () => P.hardDrop(), hold: () => P.holdPiece()
+    rotate: () => P.turn(), drop: () => dropIt(), hold: () => P.holdPiece()
   };
 
   /* ---------- Loop & keyboard ---------- */
@@ -133,7 +162,7 @@ Tetris.session = (function () {
       case 'd': case 'ArrowRight': P.move(1, 0); break;
       case 's': case 'ArrowDown':  P.softDrop(); break;
       case 'w': case 'ArrowUp':    if (!e.repeat) P.turn(); break;
-      case ' ':                    if (!e.repeat) P.hardDrop(); break;
+      case ' ':                    if (!e.repeat) dropIt(); break;
       case 'c': case 'Shift':      if (!e.repeat) P.holdPiece(); break;
     }
   }
@@ -146,6 +175,7 @@ Tetris.session = (function () {
     root.querySelector('.g-board').className = 'g-board fr-' + Tetris.save.data.equip.frame;   // bingkai dari Toko
     $('menu').classList.add('hide');
     root.classList.remove('hide');
+    Tetris.music.play('game');
     reset();
     active = true; last = performance.now();
     document.addEventListener('keydown', onKey);

@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.4.1', title: 'Perbaikan suara & serangan',
+    items: ['Efek visual saat mengirim/menerima serangan', 'Efek suara: baris hancur, jatuh, serangan, menang, kalah', 'Musik berbeda untuk lobi dan permainan', 'Kecepatan naik lebih halus; tempo musik naik sedikit tiap level'] },
   { v: '0.4.0', title: 'Toko & Koin',
     items: ['Koin: 10 koin per baris yang dihancurkan', 'Toko: latar, skin balok, efek hancur, kotak permainan', 'Harga mulai 500 koin', 'Item tersimpan di perangkat'] },
   { v: '0.3.0', title: 'Lawan Bot + Musik',
