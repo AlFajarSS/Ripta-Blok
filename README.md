@@ -1,48 +1,282 @@
-# Ripta-Blok
+<div align="center">
 
-Repositori: https://github.com/AlFajarSS/Ripta-Blok
+# RIPTA-BLOK
 
-Game Tetris bergaya pixel art dengan tema hitam + neon hijau. Dibuat bertahap, satu fitur per versi.
+**Susun Balok, Hancurkan Baris, dan Kalahkan Lawanmu: Solo, Lawan Bot, hingga Bermain Bersama 2-6 Pemain!**
+*Stack Blocks, Clear Lines, and Beat Your Rivals: Solo, vs Bot, and 2-6 Player Multiplayer!*
 
-**Versi saat ini: v0.8.2** (loading, menu, Solo, Lawan Bot, musik, Toko & koin)
+![Version](https://img.shields.io/badge/Version-v0.8.2-0a7bbd?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Web%20Browser%20(Desktop%20%26%20Mobile)-3fb618?style=flat-square)
+![Mode](https://img.shields.io/badge/Mode-Solo%20%7C%20Bot%20%7C%20Wi--Fi%20%26%20LAN-e07b39?style=flat-square)
+![Tech](https://img.shields.io/badge/Tech-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS%20%7C%20Node.js-d4aa00?style=flat-square)
 
-## Cara menjalankan
-Buka `index.html` di browser (klik dua kali). Tidak perlu instalasi.
-Font pixel dimuat dari Google Fonts; kalau offline, otomatis pakai font monospace.
+### 🌐 Pilih Bahasa / Select Language
 
-## Struktur folder
+[🇮🇩 Bahasa Indonesia](#indonesia) &nbsp;|&nbsp; [🇬🇧 English](#english)
+
+</div>
+
+---
+
+<a id="indonesia"></a>
+
+## 🇮🇩 Bahasa Indonesia
+
+> 💡 Ingin membaca dalam bahasa Inggris? Klik [🇬🇧 English](#english).
+
+### 📑 Daftar Isi
+
+- [Tentang Game](#tentang-game)
+- [Fitur Utama](#fitur-utama)
+- [Mode Permainan](#mode-permainan)
+- [Kontrol](#kontrol)
+- [Serangan Batu](#serangan-batu)
+- [Toko & Koin](#toko--koin)
+- [Audio](#audio)
+- [Cara Menjalankan](#cara-menjalankan)
+- [Struktur Proyek](#struktur-proyek)
+- [Riwayat Versi](#riwayat-versi)
+
+### Tentang Game
+
+**Ripta-Blok** adalah game Tetris bergaya pixel art yang berjalan langsung di browser, di komputer maupun HP. Susun balok yang jatuh menjadi baris penuh, kumpulkan koin untuk berbelanja di toko, lalu adu kemampuan melawan bot atau teman lewat Wi-Fi dan kabel LAN.
+
+### Fitur Utama
+
+- 🎮 **3 cara bermain:** Solo, Lawan Bot, dan Bermain Bersama 2-6 pemain (Online segera hadir).
+- ⏱️ **Jeda kunci balok:** balok tidak langsung terkunci di dasar, jadi masih sempat digeser atau diputar.
+- 🎲 **Urutan balok sulit ditebak:** tingkat acaknya mengikuti kesulitan yang dipilih.
+- 🪨 **Serangan batu:** hancurkan banyak baris untuk mengirim baris batu ke lawan.
+- 🛒 **Toko dan koin:** tema latar, skin balok, efek hancur baris, dan bingkai papan.
+- 🎵 **Musik dan efek suara:** musik berbeda untuk lobi dan permainan.
+- 📱 **Layar sentuh:** tombol kontrol muncul otomatis di HP dan tablet.
+- 📖 **Tutorial** 5 halaman di dalam game.
+
+### Mode Permainan
+
+| Mode | Penjelasan |
+|---|---|
+| **Solo** | Main sendiri dan kejar rekor. Pilih tingkat: Santai, Mudah, Sulit, atau Extreme. |
+| **Lawan Bot** | Adu cepat melawan bot dengan 4 tingkat kesulitan. Makin tinggi, bot makin cepat dan jarang salah. |
+| **Bermain Bersama** | 2-6 pemain lewat Wi-Fi yang sama atau kabel LAN. Pemain terakhir yang bertahan menang. |
+| **Online** | *Segera hadir.* |
+
+**Tingkat Solo**
+
+| Tingkat | Kecepatan | Jeda kunci |
+|---|---|---|
+| Santai | Tetap dari awal sampai akhir | 1,5 detik |
+| Mudah | Naik pelan | 1 detik |
+| Sulit | Naik lebih cepat dari Mudah | 0,7 detik |
+| Extreme | Sangat cepat dari awal | 0,4 detik |
+
+**Tingkat Lawan Bot**
+
+| Tingkat | Urutan balok |
+|---|---|
+| Mudah | Paling mudah ditebak (7-bag) |
+| Sedang | Cukup bisa ditebak (dua kantong diacak) |
+| Sulit | Acak murni |
+| Master | Acak murni dan paling sulit ditebak; bot ikut menilai balok berikutnya |
+
+**Bermain Bersama:** buat ruangan atau gabung (maksimal 6 pemain). Papanmu tampil besar, papan lawan kecil lengkap dengan nama dan poin. Di akhir, pemenang tampil besar di layar hasil, disusul pemain lain beserta poinnya. Urutan balok mulai dari tingkat sedang dan makin sulit ditebak seiring waktu.
+
+### Kontrol
+
+| Aksi | Keyboard |
+|---|---|
+| Geser kiri / kanan | `A` `D` atau `←` `→` |
+| Putar | `W` atau `↑` |
+| Turun lebih cepat | `S` atau `↓` |
+| Jatuhkan langsung | `Spasi` |
+| Simpan balok (Tahan) | `C` atau `Shift` |
+| Jeda / menu | `P` atau `Esc` |
+
+Di layar sentuh, tombol kontrol muncul di bawah papan.
+
+### Serangan Batu
+
+Di mode Lawan Bot dan Bermain Bersama, menghancurkan baris sekaligus mengirim **baris batu** ke lawan. Batu naik dari dasar papan lawan dan memiliki satu lubang.
+
+| Baris dihancurkan | Batu terkirim |
+|---|---|
+| 2 baris | 1 |
+| 3 baris | 2 |
+| 4 baris | 4 |
+
+- **Kombo:** menghancurkan baris beruntun menambah batu.
+- **Bar merah** di kiri papan menunjukkan batu yang akan masuk. Hancurkan baris sebelum balok mendarat untuk membatalkannya.
+- Setiap ada pemain terkena batu, kecepatan jatuh balok semua pemain naik sedikit.
+
+### Toko & Koin
+
+Setiap **1 baris** yang dihancurkan memberi **10 koin**. Koin dan item tersimpan di browser.
+
+| Kategori | Isi | Harga |
+|---|---|---|
+| Latar | 6 tema warna | 500 - 4.000 |
+| Balok | 6 skin balok | 500 - 5.000 |
+| Efek | 5 efek hancur baris | 500 - 3.000 |
+| Kotak | 6 bingkai papan | 500 - 4.000 |
+
+Daftar item ada di `js/core/items.js`.
+
+### Audio
+
+- **Musik lobi** dan **musik permainan** berbeda. Tempo musik permainan naik sedikit seiring level.
+- Tanpa file tambahan, game memakai musik bawaan yang dibuat oleh kode.
+- Mau memakai lagu sendiri? Taruh file di `assets/audio/music/` lalu daftarkan di `js/core/config.js`. Langkah lengkap dan sumber lagu gratis ada di [`assets/audio/music/README.md`](assets/audio/music/README.md).
+- Tombol ♪ di kanan atas mematikan musik dan efek suara.
+
+### Cara Menjalankan
+
+**Solo dan Lawan Bot** (tanpa instalasi): buka `index.html` di browser.
+
+**Bermain Bersama** (Wi-Fi atau LAN):
+
+1. Di satu komputer (host), pasang [Node.js](https://nodejs.org) lalu jalankan `jalankan-server.bat` atau ketik `node server.js`.
+2. Semua pemain membuka alamat yang tampil di jendela server, misalnya `http://192.168.1.5:3000`.
+3. Pilih **Main → Bermain Bersama → Menggunakan Wi-Fi / LAN**, lalu buat atau gabung ruangan.
+
+Panduan lengkap (termasuk kabel langsung antar komputer dan firewall): [`PANDUAN-LAN.md`](PANDUAN-LAN.md).
+
+### Struktur Proyek
+
 ```
-tetris-game/
-├── index.html            Halaman utama (HANYA struktur HTML)
-├── server.js             Server mode LAN (jalankan: node server.js)
-├── jalankan-server.bat   Pintasan Windows untuk server.js
-├── PANDUAN-LAN.md        Cara main LAN langkah demi langkah
-├── css/                  Semua gaya (CSS)
-│   ├── base.css          Variabel warna, reset, latar belakang
-│   ├── components.css    Tombol, panel, notifikasi, label versi
-│   ├── loading.css       Layar loading
-│   ├── menu.css          Komputer & meja di menu awal
-│   ├── game.css          Layar permainan
-│   ├── shop.css          Toko
-│   ├── tutorial.css      Tutorial
-│   ├── lan.css           Bermain Bersama (Wi-Fi & LAN)
-│   └── effects.css       Semua animasi/efek
-├── js/                   Semua logika (JavaScript)
-│   ├── core/             config, save (koin & item), items (katalog Toko), theme, version, ui
-│   ├── screens/          loading.js, menu.js
-│   ├── game/             engine.js (aturan), render.js (skin balok), fx.js (efek hancur), ai.js (bot), session.js (layar main)
-│   ├── audio/            music.js (lobi & permainan), sfx.js (efek suara)
-│   ├── effects/          background.js, burst.js
-│   └── main.js           Titik awal
-├── features/             Fitur berikutnya (tiap folder punya README spesifikasi)
-│   ├── solo/   bot/   lan/   shop/   tutorial/
-└── assets/               audio, images, fonts, themes
+Ripta-Blok/
+├── index.html          Halaman utama
+├── server.js           Server Bermain Bersama (Node.js)
+├── css/                Gaya tampilan
+├── js/                 Logika game (core, game, audio, screens, effects)
+├── features/           Solo, Bot, Toko, Tutorial, Bermain Bersama
+└── assets/             Audio dan aset lain
 ```
 
-## Cara menambah fitur baru
-1. Buat file di folder fiturnya, mis. `features/solo/solo.js`.
-2. Daftarkan fitur: `Tetris.features.solo = { start() { ... } };`
-3. Tambahkan `<script src="features/solo/solo.js"></script>` di `index.html` (sebelum `js/main.js`).
-4. Tombol di menu sudah punya `data-mode="solo"`, jadi otomatis memanggil `start()`.
-5. Tambahkan entri baru di paling atas `Tetris.CHANGELOG` pada `js/core/version.js`.
-   Label versi, kotak "Baru di versi ini", dan catatan versi akan ikut berubah otomatis.
+### Riwayat Versi
+
+| Versi | Isi |
+|---|---|
+| v0.8.x | Bermain Bersama 2-6 pemain, layar hasil, tingkat prediksi balok |
+| v0.7.x | Bermain lewat Wi-Fi, tingkat Solo, jeda kunci, percepatan saat terkena batu |
+| v0.6.0 | Mode LAN (server.js) |
+| v0.5.0 | Tutorial dan serangan batu |
+| v0.4.x | Toko, koin, efek suara, musik lobi dan permainan |
+| v0.3.0 | Lawan Bot dan musik |
+| v0.2.0 | Mode Solo |
+| v0.1.x | Layar loading, menu awal, efek |
+
+Catatan lengkap tiap versi bisa dilihat di dalam game (klik label versi di kanan bawah).
+
+---
+
+<a id="english"></a>
+
+## 🇬🇧 English
+
+> 💡 Prefer Indonesian? Click [🇮🇩 Bahasa Indonesia](#indonesia).
+
+### 📑 Table of Contents
+
+- [About](#about)
+- [Key Features](#key-features)
+- [Game Modes](#game-modes)
+- [Controls](#controls)
+- [Stone Attacks](#stone-attacks)
+- [Shop & Coins](#shop--coins)
+- [Audio](#audio-1)
+- [How to Run](#how-to-run)
+
+### About
+
+**Ripta-Blok** is a pixel-art Tetris game that runs right in your browser, on desktop or mobile. Stack the falling blocks into full lines, collect coins to spend in the shop, and challenge a bot or your friends over Wi-Fi or a LAN cable.
+
+### Key Features
+
+- 🎮 **3 ways to play:** Solo, vs Bot, and 2-6 player Multiplayer (Online coming soon).
+- ⏱️ **Lock delay:** a piece does not lock the instant it lands, so you can still slide or rotate it.
+- 🎲 **Hard-to-predict piece order:** the randomness follows the selected difficulty.
+- 🪨 **Stone attacks:** clear several lines at once to send stone rows to your opponents.
+- 🛒 **Shop and coins:** background themes, block skins, line-clear effects, and board frames.
+- 🎵 **Music and sound effects:** separate music for the lobby and in-game.
+- 📱 **Touch controls** appear automatically on phones and tablets.
+- 📖 **5-page tutorial** built into the game.
+
+### Game Modes
+
+| Mode | Description |
+|---|---|
+| **Solo** | Play alone and chase high scores. Choose Relaxed (Santai), Easy (Mudah), Hard (Sulit), or Extreme. |
+| **vs Bot** | Race a bot on 4 difficulty levels. Higher levels mean a faster, more accurate bot. |
+| **Multiplayer** | 2-6 players over the same Wi-Fi or a LAN cable. Last player standing wins. |
+| **Online** | *Coming soon.* |
+
+**Solo levels:** Santai keeps a constant speed, Mudah speeds up slowly, Sulit speeds up faster, and Extreme is very fast from the start. The lock delay shrinks from 1.5 s (Santai) to 0.4 s (Extreme).
+
+**vs Bot levels:** the piece order gets harder to predict with the difficulty: Mudah uses a 7-bag, Sedang uses two shuffled bags, Sulit is fully random, and Master is fully random with looser guards while the bot also looks at the next piece.
+
+**Multiplayer:** create a room or join one (up to 6 players). Your board is large and your rivals' boards are small, each with a name and points. At the end, the winner is shown big on the results screen, followed by everyone else with their points. The piece order starts at medium predictability and gets harder as time passes.
+
+### Controls
+
+| Action | Keyboard |
+|---|---|
+| Move left / right | `A` `D` or `←` `→` |
+| Rotate | `W` or `↑` |
+| Soft drop | `S` or `↓` |
+| Hard drop | `Space` |
+| Hold | `C` or `Shift` |
+| Pause / menu | `P` or `Esc` |
+
+On touch screens, control buttons appear under the board.
+
+### Stone Attacks
+
+In vs Bot and Multiplayer, clearing lines sends **stone rows** to your opponent. Stones rise from the bottom of their board, each with one gap.
+
+| Lines cleared | Stones sent |
+|---|---|
+| 2 lines | 1 |
+| 3 lines | 2 |
+| 4 lines | 4 |
+
+- **Combos:** clearing lines back to back adds more stones.
+- The **red bar** beside your board shows incoming stones. Clear lines before your piece lands to cancel them.
+- Whenever a player is hit by stones, everyone's falling speed increases slightly.
+
+### Shop & Coins
+
+Every **line** you clear earns **10 coins**. Coins and items are saved in your browser.
+
+| Category | Contents | Price |
+|---|---|---|
+| Themes | 6 color themes | 500 - 4,000 |
+| Blocks | 6 block skins | 500 - 5,000 |
+| Effects | 5 line-clear effects | 500 - 3,000 |
+| Frames | 6 board frames | 500 - 4,000 |
+
+### Audio
+
+- The **lobby** and the **game** have different music; the in-game tempo rises slightly with the level.
+- Without extra files, the game plays built-in music generated by code.
+- To use your own songs, put them in `assets/audio/music/` and list them in `js/core/config.js`. See [`assets/audio/music/README.md`](assets/audio/music/README.md).
+- The ♪ button (top right) mutes music and sound effects.
+
+### How to Run
+
+**Solo and vs Bot** (no install): open `index.html` in a browser.
+
+**Multiplayer** (Wi-Fi or LAN):
+
+1. On one computer (the host), install [Node.js](https://nodejs.org), then run `jalankan-server.bat` or type `node server.js`.
+2. Every player opens the address shown in the server window, for example `http://192.168.1.5:3000`.
+3. Choose **Play → Play Together → Wi-Fi / LAN**, then create or join a room.
+
+Full guide (direct cable between two computers, firewall): [`PANDUAN-LAN.md`](PANDUAN-LAN.md) (Indonesian).
+
+---
+
+<div align="center">
+
+Dibuat oleh / Made by [AlFajarSS](https://github.com/AlFajarSS)
+
+</div>

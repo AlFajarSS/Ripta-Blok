@@ -1,7 +1,33 @@
 {
   "name": "ripta-blok",
-  "version": "0.6.0",
-  "description": "Ripta-Blok - game Tetris pixel dengan mode LAN",
-  "scripts": { "start": "node server.js" },
-  "license": "MIT"
+  "version": "0.8.2",
+  "description": "Ripta-Blok: game Tetris pixel art di browser dengan mode Solo, Lawan Bot, dan Bermain Bersama 2-6 pemain lewat Wi-Fi/LAN.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [
+    "tetris",
+    "game",
+    "pixel-art",
+    "javascript",
+    "multiplayer",
+    "websocket",
+    "nodejs",
+    "lan"
+  ],
+  "author": "AlFajarSS (https://github.com/AlFajarSS)",
+  "license": "MIT",
+  "homepage": "https://github.com/AlFajarSS/Ripta-Blok#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlFajarSS/Ripta-Blok.git"
+  },
+  "bugs": {
+    "url": "https://github.com/AlFajarSS/Ripta-Blok/issues"
+  },
+  "engines": {
+    "node": ">=16"
+  },
+  "private": true
 }
