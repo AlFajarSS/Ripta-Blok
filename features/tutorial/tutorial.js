@@ -32,7 +32,8 @@ Tetris.features.tutorial = (function () {
       <p>Di mode Lawan Bot, hancurkan <b>banyak baris sekaligus</b> untuk mengirim baris <b>BATU</b> ke lawan. Batu naik dari dasar papan lawan dan menutupi ruang geraknya.</p>
       <canvas data-demo="stone" width="150" height="75"></canvas>
       <p>2 baris = 1 batu, 3 baris = 2 batu, 4 baris = 4 batu. Menghancurkan baris <b>beruntun (kombo)</b> menambah batu lagi.</p>
-      <p>Batu yang akan masuk ke papanmu terlihat sebagai <b>bar merah</b> di kiri papan. Hancurkan baris sebelum balok mendarat untuk membatalkannya. Tiap baris batu punya satu lubang.</p>` },
+      <p>Batu yang akan masuk ke papanmu terlihat sebagai <b>bar merah</b> di kiri papan. Hancurkan baris sebelum balok mendarat untuk membatalkannya. Tiap baris batu punya satu lubang.</p>
+      <p>Setiap ada pemain yang terkena batu, kecepatan jatuh balok <b>kedua pemain naik sedikit</b>, jadi pertandingan makin panas. Lihat kotak <b>TEMPO</b> di kiri papan.</p>` },
 
     { title: '5. Koin & Toko', html: `
       <p>Tiap <b>1 baris</b> yang kamu hancurkan memberi <b>10 koin</b>.</p>

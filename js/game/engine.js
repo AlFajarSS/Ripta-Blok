@@ -39,12 +39,17 @@
       this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
       this.bag = []; this.queue = []; this.hold = null; this.canHold = true;
       this.score = 0; this.lines = 0; this.level = 1;
-      this.over = false; this.pending = 0; this.acc = 0; this.combo = 0;
+      this.over = false; this.pending = 0; this.acc = 0; this.combo = 0; this.boost = 0;
       this.spawn(this.pull());
     }
 
     // Kecepatan jatuh mengikuti profil (lihat Tetris.PROFILES)
-    get interval() { const p = this.profile; return Math.max(p.min, p.start * Math.pow(p.factor, this.level - 1)); }
+    // boost = percepatan tambahan dari serangan batu (tiap 1 boost ≈ 3% lebih cepat, maksimal 15)
+    get interval() {
+      const p = this.profile;
+      return Math.max(30, Math.max(p.min, p.start * Math.pow(p.factor, this.level - 1)) * Math.pow(.97, this.boost));
+    }
+    speedUp() { if (this.boost >= 15) return false; this.boost++; return true; }
 
     pull() {
       while (this.queue.length < 5) {

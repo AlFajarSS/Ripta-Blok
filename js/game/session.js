@@ -15,6 +15,7 @@ Tetris.session = (function () {
           <div class="box"><h4>SKOR</h4><div class="stat" id="s-score">0</div>
             <h4>BARIS</h4><div class="stat" id="s-lines">0</div>
             <h4>LEVEL</h4><div class="stat" id="s-level">1</div>
+            <h4>TEMPO</h4><div class="stat" id="s-speed">x1.0</div>
             <h4>KOIN</h4><div class="stat" id="s-coins">0</div></div>
         </div>
         <div class="g-board">
@@ -59,7 +60,7 @@ Tetris.session = (function () {
     P = new Tetris.Game(10, 20, profile); state = 'play'; msg.classList.remove('on');
     P.onOver = () => { if (mode === 'lan') Tetris.net.send({ t: 'over' }); end(false); };
     fxList = []; earned = 0; rise = { p: 0, b: 0 };
-    P.onGarbage = k => { rise.p = k * Tetris.render.CELL; };
+    P.onGarbage = k => { rise.p = k * Tetris.render.CELL; versusSpeedUp(true); };
     P.onLines = (n, rows, data, combo) => {                           // 10 koin per baris + efek hancur
       earned += n * 10; Tetris.save.addCoins(n * 10);
       Tetris.fx.add(fxList, rows, data, Tetris.save.data.equip.fx, Tetris.render.CELL);
@@ -73,7 +74,7 @@ Tetris.session = (function () {
       P.onAttack = n => { B.pending += n; Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
       B.onAttack = n => { P.pending += n; Tetris.sfx.play('hit', n);    attackFx($('g-b'), $('g-p'), n, true); };
       B.onOver = () => end(true);
-      B.onGarbage = k => { rise.b = k * Tetris.render.CELL; };
+      B.onGarbage = k => { rise.b = k * Tetris.render.CELL; versusSpeedUp(false); };
       $('g-botname').textContent = 'BOT ' + cfg.name.toUpperCase();
     } else if (mode === 'lan') {
       B = new Tetris.Game(); bot = null;                       // B hanya wadah data papan lawan (diterima lewat jaringan)
@@ -88,6 +89,7 @@ Tetris.session = (function () {
 
   function stats() {
     $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
+    $('s-speed').textContent = 'x' + (P.profile.start / P.interval).toFixed(2);
     $('s-coins').textContent = Tetris.save.data.coins;
     Tetris.music.setLevel(P.profile.factor < 1 ? P.level : 1);      // Santai: tempo musik tetap
     $('s-best').textContent = Math.max(P.best, P.score);
@@ -150,6 +152,19 @@ Tetris.session = (function () {
     document.body.appendChild(t); setTimeout(() => t.remove(), 950);
   }
 
+  // Saat ada pemain terkena batu, kecepatan jatuh KEDUA pemain naik sedikit (Bot & Bermain Bersama)
+  function versusSpeedUp(self) {
+    if (mode === 'solo') return;
+    const up = P.speedUp();
+    if (bot) B.speedUp();                                      // lawan bot ikut lebih cepat
+    if (mode === 'lan' && self) Tetris.net.send({ t: 'gb' });  // kabari lawan: kecepatannya ikut naik
+    if (up) speedFx();
+  }
+  function speedFx() {
+    const r = $('g-p').getBoundingClientRect();
+    floatText(r.left + r.width / 2, r.top + 110, 'LEBIH CEPAT!', true);
+  }
+
   // ---------- Mode LAN: data dari / ke lawan ----------
   function sendState() {
     Tetris.net.send({ t: 'st', g: P.grid, c: { id: P.cur.id, m: P.cur.m, x: P.cur.x, y: P.cur.y }, l: P.lines });
@@ -159,6 +174,7 @@ Tetris.session = (function () {
     switch (m.t) {
       case 'st':   B.grid = m.g; B.cur = m.c; B.lines = m.l; break;
       case 'atk':  P.pending += m.n; Tetris.sfx.play('hit', m.n); attackFx($('g-b'), $('g-p'), m.n, true); break;
+      case 'gb':   if (P.speedUp()) speedFx(); break;           // lawan terkena batu
       case 'over': end(true); break;
       case 'left':
         if (state === 'play') { end(true); showMsg('KAMU MENANG!', 'Lawan keluar dari pertandingan', [['Keluar', 'exit']]); }

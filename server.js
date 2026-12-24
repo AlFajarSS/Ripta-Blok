@@ -134,7 +134,7 @@ function handle(c, m) {
       const o = clients.get(m.from);
       if (o && o.invite === c.id) { o.invite = null; send(o, { t: 'declined', name: c.name }); } break;
     }
-    case 'st': case 'atk': case 'over': if (c.opp) send(c.opp, m); break;      // diteruskan ke lawan
+    case 'st': case 'atk': case 'over': case 'gb': if (c.opp) send(c.opp, m); break;      // diteruskan ke lawan
     case 'rematch':
       if (!c.opp) break;
       c.rematch = true;
