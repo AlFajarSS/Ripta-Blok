@@ -24,9 +24,9 @@ Tetris.features.tutorial = (function () {
 
     { title: '3. Mode Permainan', html: `
       <p><b>Solo</b> — main sendiri dan kejar rekor. Pilih tingkat: <b>Santai</b> (kecepatan tetap), <b>Mudah</b> (makin cepat, pelan), <b>Sulit</b> (makin cepat, lebih cepat dari Mudah), atau <b>Extreme</b> (sangat cepat). Rekor dicatat terpisah tiap tingkat.</p>
-      <p><b>Lawan Bot</b> — pilih tingkat kesulitan: <b>Mudah, Sedang, Sulit, Master</b>. Makin tinggi, bot makin cepat dan makin jarang salah menaruh balok.</p>
+      <p><b>Lawan Bot</b> — pilih tingkat kesulitan: <b>Mudah, Sedang, Sulit, Master</b>. Makin tinggi, bot makin cepat dan makin jarang salah menaruh balok. Urutan balok untukmu juga makin sulit ditebak (lihat kotak <b>ACAK</b>).</p>
       <p>Kamu menang jika tumpukan bot penuh lebih dulu. Kamu kalah jika tumpukanmu yang penuh lebih dulu.</p>
-      <p><b>Bermain Bersama</b> — lawan pemain asli (<b>2 sampai 6 orang</b>) lewat <b>Wi-Fi</b> yang sama atau <b>kabel LAN</b>. Satu orang membuat ruangan, yang lain bergabung. Pemenangnya adalah pemain terakhir yang bertahan. Mode <b>Online</b> (lewat internet) segera hadir.</p>` },
+      <p><b>Bermain Bersama</b> — lawan pemain asli (<b>2 sampai 6 orang</b>) lewat <b>Wi-Fi</b> yang sama atau <b>kabel LAN</b>. Satu orang membuat ruangan, yang lain bergabung. Pemenangnya adalah pemain terakhir yang bertahan. Urutan balok mulai dari tingkat sedang dan makin sulit ditebak seiring waktu. Mode <b>Online</b> (lewat internet) segera hadir.</p>` },
 
     { title: '4. Serangan Batu', html: `
       <p>Di mode Lawan Bot, hancurkan <b>banyak baris sekaligus</b> untuk mengirim baris <b>BATU</b> ke lawan. Batu naik dari dasar papan lawan dan menutupi ruang geraknya.</p>

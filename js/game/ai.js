@@ -4,10 +4,10 @@
    dan apakah bot melihat balok berikutnya. */
 Tetris.AI = (function () {
   const levels = {
-    easy:   { name: 'Mudah',  tick: 450, mistake: .5,  topN: 10, look: false },
-    normal: { name: 'Sedang', tick: 260, mistake: .25, topN: 5,  look: false },
-    hard:   { name: 'Sulit',  tick: 130, mistake: .08, topN: 3,  look: false },
-    master: { name: 'Master', tick: 55,  mistake: 0,   topN: 1,  look: true  }
+    easy:   { name: 'Mudah',  tick: 450, mistake: .5,  topN: 10, look: false, gen: 'bag7' },
+    normal: { name: 'Sedang', tick: 260, mistake: .25, topN: 5,  look: false, gen: 'bag14' },
+    hard:   { name: 'Sulit',  tick: 130, mistake: .08, topN: 3,  look: false, gen: 'random' },
+    master: { name: 'Master', tick: 55,  mistake: 0,   topN: 1,  look: true,  gen: 'wild' }
   };
 
   function hit(grid, m, x, y, cols, rows) {

@@ -91,3 +91,6 @@
 #res-note{font-size:8px;color:var(--muted);margin:10px 0;line-height:1.8}
 .res-btns{display:flex;gap:10px}
 .res-btns .btn{margin:6px 0}
+
+.vs-only{display:none}
+#game.vs .vs-only,#game.multi .vs-only{display:block}

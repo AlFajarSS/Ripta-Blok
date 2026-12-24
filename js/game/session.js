@@ -3,7 +3,7 @@ Tetris.session = (function () {
   const $ = Tetris.$;
   let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
   let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0, rise = { p: 0, b: 0 };
-  let peers = [], players = [], selfId = null, lanMenu = false, sendT = 0, profile = Tetris.PROFILES.default, diff = 'mudah';        // khusus mode LAN
+  let peers = [], players = [], selfId = null, lanMenu = false, sendT = 0, profile = Tetris.PROFILES.default, diff = 'mudah', rampT = 0;        // khusus mode LAN
 
   function build() {
     root = document.createElement('section');
@@ -16,6 +16,7 @@ Tetris.session = (function () {
             <h4>BARIS</h4><div class="stat" id="s-lines">0</div>
             <h4>LEVEL</h4><div class="stat" id="s-level">1</div>
             <h4>TEMPO</h4><div class="stat" id="s-speed">x1.0</div>
+            <div class="vs-only"><h4>ACAK</h4><div class="stat" id="s-gen">-</div></div>
             <h4>KOIN</h4><div class="stat" id="s-coins">0</div></div>
         </div>
         <div class="g-board">
@@ -70,7 +71,8 @@ Tetris.session = (function () {
 
   /* ---------- Status ---------- */
   function reset() {
-    P = new Tetris.Game(10, 20, profile); state = 'play'; msg.classList.remove('on'); $('g-result').classList.remove('on');
+    rampT = 0;
+    P = new Tetris.Game(10, 20, profile, Tetris.GENS[genName()]); state = 'play'; msg.classList.remove('on'); $('g-result').classList.remove('on');
     P.onOver = () => { if (mode === 'lan') { Tetris.net.send({ t: 'over', s: P.score }); eliminated(); } else end(false); };
     fxList = []; earned = 0; rise = { p: 0, b: 0 };
     P.onGarbage = k => { rise.p = k * Tetris.render.CELL; versusSpeedUp(true); };
@@ -83,7 +85,7 @@ Tetris.session = (function () {
     };
     P.best = 0; try { P.best = +localStorage.getItem(bestKey()) || 0; } catch (e) {}
     if (mode === 'bot') {
-      B = new Tetris.Game(); bot = new Tetris.AI.Bot(B, cfg);
+      B = new Tetris.Game(10, 20, undefined, Tetris.GENS[cfg.gen]); bot = new Tetris.AI.Bot(B, cfg);
       P.onAttack = n => { B.pending += n; Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
       B.onAttack = n => { P.pending += n; Tetris.sfx.play('hit', n);    attackFx($('g-b'), $('g-p'), n, true); };
       B.onOver = () => end(true);
@@ -99,11 +101,21 @@ Tetris.session = (function () {
     stats();
   }
 
+  // Tingkat sulitnya menebak balok: Bot mengikuti kesulitan, Bermain Bersama naik seiring waktu, Solo acak murni
+  const genName = () => (mode === 'bot' ? cfg.gen : mode === 'lan' ? 'ramp' : 'random');
+  function genLabel() {
+    const g = P.gen;
+    if (g.bag === 1) return 'MUDAH';
+    if (g.bag === 2) return g.chaos < .5 ? 'SEDANG' : 'SULIT';
+    return g.maxRun >= 3 ? 'EKSTRIM' : 'SULIT';
+  }
+
   const bestKey = () => 'tetris-solo-best' + (mode === 'solo' ? '-' + diff : '');   // rekor terpisah tiap tingkat
 
   function stats() {
     $('s-score').textContent = P.score; $('s-lines').textContent = P.lines; $('s-level').textContent = P.level;
     $('s-speed').textContent = 'x' + (P.profile.start / P.interval).toFixed(2);
+    $('s-gen').textContent = genLabel();
     $('s-coins').textContent = Tetris.save.data.coins;
     Tetris.music.setLevel(P.profile.factor < 1 ? P.level : 1);      // Santai: tempo musik tetap
     $('s-best').textContent = Math.max(P.best, P.score);
@@ -274,6 +286,7 @@ Tetris.session = (function () {
     const dt = Math.min(100, t - last); last = t;
     if (state === 'play') {
       P.tick(dt);
+      if (mode === 'lan') { rampT += dt; P.gen.chaos = Math.min(1, rampT / Tetris.LAN_RAMP_MS); }   // makin lama makin sulit ditebak
       if (bot) { bot.update(dt); B.tick(dt); }
       if (mode === 'lan' && (sendT += dt) > 60) { sendT = 0; sendState(); }
     }

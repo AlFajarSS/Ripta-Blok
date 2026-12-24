@@ -28,8 +28,22 @@
     extreme: { name: 'Extreme', start: 450, factor: .86, min: 45,  lock: 400 }      // sangat cepat
   };
 
+  // Tingkat "bisa ditebaknya" urutan balok:
+  //   bag = jumlah kantong 7 balok (1 = 7-bag, 2 = dua kantong diacak, 0 = tanpa kantong)
+  //   chaos = peluang balok diambil acak murni (0 = selalu dari kantong, 1 = selalu acak murni)
+  //   maxRun / starve = pengaman acak murni (maks. balok sama berturut-turut / paksa muncul setelah N pengambilan)
+  Tetris.GENS = {
+    bag7:   { bag: 1, chaos: 0 },                                  // paling mudah ditebak
+    bag14:  { bag: 2, chaos: 0 },                                  // cukup bisa ditebak
+    random: { bag: 0, chaos: 1, maxRun: 2, starve: 21 },           // sulit ditebak (Solo)
+    wild:   { bag: 0, chaos: 1, maxRun: 3, starve: 40 },           // paling sulit ditebak
+    ramp:   { bag: 2, chaos: 0, maxRun: 2, starve: 21 }            // Bermain Bersama: mulai sedang, makin sulit
+  };
+  Tetris.LAN_RAMP_MS = 180000;                                     // lama (ms) sampai Bermain Bersama mencapai tingkat sulit
+
   Tetris.Game = class {
-    constructor(cols = 10, rows = 20, profile) {
+    constructor(cols = 10, rows = 20, profile, gen) {
+      this.gen = Object.assign({}, gen || Tetris.GENS.random);
       this.cols = cols; this.rows = rows; this.profile = profile || Tetris.PROFILES.default;
       this.onAttack = null; this.onOver = null; this.onLines = null; this.onGarbage = null;
       this.reset();
@@ -37,7 +51,7 @@
 
     reset() {
       this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
-      this.since = Array(7).fill(0); this.hist = []; this.queue = []; this.hold = null; this.canHold = true;
+      this.bag = []; this.since = Array(7).fill(0); this.hist = []; this.queue = []; this.hold = null; this.canHold = true;
       this.score = 0; this.lines = 0; this.level = 1;
       this.over = false; this.pending = 0; this.acc = 0; this.combo = 0; this.boost = 0;
       this.spawn(this.pull());
@@ -51,16 +65,23 @@
     }
     speedUp() { if (this.boost >= 15) return false; this.boost++; return true; }
 
-    // Acak murni (bukan 7-bag) supaya urutan balok sulit ditebak.
-    // Dua pengaman agar tetap adil: tidak ada balok yang sama lebih dari 2x berturut-turut,
-    // dan balok yang tidak keluar selama 21 kali pengambilan dipaksa muncul.
+    // Pengambilan balok sesuai tingkat bisa ditebak (lihat Tetris.GENS)
     draw() {
-      let id = this.since.findIndex(n => n >= 21);
-      if (id < 0) id = Math.floor(Math.random() * 7);
-      const h = this.hist;
-      while (h.length >= 2 && h[h.length - 1] === id && h[h.length - 2] === id) id = Math.floor(Math.random() * 7);
+      const g = this.gen; let id;
+      if (g.bag && Math.random() >= g.chaos) {                     // dari kantong: lebih bisa ditebak
+        if (!this.bag.length) {
+          for (let k = 0; k < g.bag; k++) this.bag.push(0, 1, 2, 3, 4, 5, 6);
+          for (let i = this.bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [this.bag[i], this.bag[j]] = [this.bag[j], this.bag[i]]; }
+        }
+        id = this.bag.shift();
+      } else {                                                     // acak murni + pengaman
+        id = this.since.findIndex(n => n >= g.starve);
+        if (id < 0) id = Math.floor(Math.random() * 7);
+        const h = this.hist;
+        while (h.length >= g.maxRun && h.slice(-g.maxRun).every(v => v === id)) id = Math.floor(Math.random() * 7);
+      }
       this.since = this.since.map((n, i) => (i === id ? 0 : n + 1));
-      h.push(id); if (h.length > 2) h.shift();
+      this.hist.push(id); if (this.hist.length > 3) this.hist.shift();
       return id;
     }
 
