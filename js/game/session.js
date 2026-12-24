@@ -1,9 +1,9 @@
-/* Layar permainan untuk Solo & Bot: membuat tampilan, membaca tombol, menjalankan loop. */
+/* Layar permainan untuk Solo, Bot, dan Bermain Bersama (2-6 pemain): membuat tampilan, membaca tombol, menjalankan loop. */
 Tetris.session = (function () {
   const $ = Tetris.$;
   let root, pctx, bctx, holdCtx, nextCtx, msg, meter, raf = 0, last = 0, statT = 0, padTimer;
   let P, B, bot, mode, cfg, state = 'play', active = false, fxList = [], earned = 0, rise = { p: 0, b: 0 };
-  let opp = null, lanMenu = false, sendT = 0, profile = Tetris.PROFILES.default, diff = 'mudah';        // khusus mode LAN
+  let peers = [], players = [], selfId = null, lanMenu = false, sendT = 0, profile = Tetris.PROFILES.default, diff = 'mudah';        // khusus mode LAN
 
   function build() {
     root = document.createElement('section');
@@ -33,6 +33,18 @@ Tetris.session = (function () {
           <canvas id="g-b" width="300" height="600"></canvas>
           <div class="stat" id="b-lines">BARIS 0</div>
         </div>
+        <div class="g-opps" id="g-opps"></div>
+      </div>
+      <div id="g-result">
+        <div class="res-box">
+          <h3>HASIL PERTANDINGAN</h3>
+          <div id="res-list"></div>
+          <div id="res-note"></div>
+          <div class="res-btns">
+            <button class="btn" data-m="rematch">Main Lagi</button>
+            <button class="btn back" data-m="exit">Kembali</button>
+          </div>
+        </div>
       </div>
       <div class="pad">
         <button data-act="left">◀</button><button data-act="rotate">⟳</button><button data-act="right">▶</button>
@@ -43,6 +55,7 @@ Tetris.session = (function () {
     pctx = $('g-p').getContext('2d'); bctx = $('g-b').getContext('2d');
     holdCtx = $('g-hold').getContext('2d'); nextCtx = $('g-next').getContext('2d');
     msg = $('g-msg'); meter = $('g-meter').firstChild;
+    root.querySelectorAll('#g-result [data-m]').forEach(b => { b.onclick = () => MSG[b.dataset.m](); });
 
     root.querySelectorAll('[data-act]').forEach(b => {          // tombol layar sentuh
       const run = () => { if (state === 'play' && !lanMenu) ACT[b.dataset.act](); };
@@ -57,8 +70,8 @@ Tetris.session = (function () {
 
   /* ---------- Status ---------- */
   function reset() {
-    P = new Tetris.Game(10, 20, profile); state = 'play'; msg.classList.remove('on');
-    P.onOver = () => { if (mode === 'lan') Tetris.net.send({ t: 'over' }); end(false); };
+    P = new Tetris.Game(10, 20, profile); state = 'play'; msg.classList.remove('on'); $('g-result').classList.remove('on');
+    P.onOver = () => { if (mode === 'lan') { Tetris.net.send({ t: 'over', s: P.score }); eliminated(); } else end(false); };
     fxList = []; earned = 0; rise = { p: 0, b: 0 };
     P.onGarbage = k => { rise.p = k * Tetris.render.CELL; versusSpeedUp(true); };
     P.onLines = (n, rows, data, combo) => {                           // 10 koin per baris + efek hancur
@@ -77,10 +90,11 @@ Tetris.session = (function () {
       B.onGarbage = k => { rise.b = k * Tetris.render.CELL; versusSpeedUp(false); };
       $('g-botname').textContent = 'BOT ' + cfg.name.toUpperCase();
     } else if (mode === 'lan') {
-      B = new Tetris.Game(); bot = null;                       // B hanya wadah data papan lawan (diterima lewat jaringan)
-      lanMenu = false;
-      P.onAttack = n => { Tetris.net.send({ t: 'atk', n }); Tetris.sfx.play('attack', n); attackFx($('g-p'), $('g-b'), n, false); };
-      $('g-botname').textContent = (opp ? opp.name : 'LAWAN').toUpperCase();
+      B = bot = null; lanMenu = false; buildPeers();           // papan lawan = wadah data dari jaringan
+      P.onAttack = n => {                                      // serangan dikirim ke satu lawan yang masih hidup
+        const t = pickTarget(); if (!t) return;
+        Tetris.net.send({ t: 'atk', n, to: t.id }); Tetris.sfx.play('attack', n); attackFx($('g-p'), t.canvas, n, false);
+      };
     } else { B = bot = null; }
     stats();
   }
@@ -94,6 +108,7 @@ Tetris.session = (function () {
     Tetris.music.setLevel(P.profile.factor < 1 ? P.level : 1);      // Santai: tempo musik tetap
     $('s-best').textContent = Math.max(P.best, P.score);
     if (B) $('b-lines').textContent = 'BARIS ' + B.lines;
+    peers.forEach(p => { p.stat.textContent = 'POIN ' + p.score; });
     meter.style.height = Math.min(100, P.pending * 8) + '%';
   }
 
@@ -165,31 +180,88 @@ Tetris.session = (function () {
     floatText(r.left + r.width / 2, r.top + 110, 'LEBIH CEPAT!', true);
   }
 
-  // ---------- Mode LAN: data dari / ke lawan ----------
+  // ---------- Bermain Bersama (2-6 pemain) ----------
   function sendState() {
-    Tetris.net.send({ t: 'st', g: P.grid, c: { id: P.cur.id, m: P.cur.m, x: P.cur.x, y: P.cur.y }, l: P.lines });
+    Tetris.net.send({ t: 'st', g: P.grid, c: { id: P.cur.id, m: P.cur.m, x: P.cur.x, y: P.cur.y }, l: P.lines, s: P.score });
   }
+
+  // Papanku besar; papan lawan kecil (makin banyak lawan makin kecil), lengkap dengan nama & poin
+  function buildPeers() {
+    const box = $('g-opps'); box.innerHTML = ''; peers = [];
+    const rivals = players.filter(p => p.id !== selfId), n = rivals.length;
+    box.style.setProperty('--cols', n >= 3 ? 2 : 1);
+    box.style.setProperty('--oh', n <= 1 ? 'min(44vh,440px)' : n === 2 ? 'min(28vh,280px)' : 'min(21vh,210px)');
+    rivals.forEach(p => {
+      const card = document.createElement('div'); card.className = 'opp';
+      card.innerHTML = '<h4></h4><canvas width="300" height="600"></canvas><div class="stat">POIN 0</div><div class="deadtag">KALAH</div>';
+      card.querySelector('h4').textContent = p.name.toUpperCase();
+      box.appendChild(card);
+      const canvas = card.querySelector('canvas');
+      peers.push({ id: p.id, name: p.name, game: new Tetris.Game(), canvas, ctx: canvas.getContext('2d'), card,
+        stat: card.querySelector('.stat'), alive: true, score: 0, rise: 0 });
+    });
+  }
+  function pickTarget() {
+    const alive = peers.filter(p => p.alive);
+    return alive.length ? alive[Math.floor(Math.random() * alive.length)] : null;
+  }
+
+  function eliminated() {                                      // aku kalah, pertandingan lanjut untuk yang lain
+    state = 'spectate'; lanMenu = false; Tetris.sfx.play('over');
+    showMsg('KAMU KALAH', 'Poin: ' + P.score + '<br>Menunggu pemain lain…', [['Keluar', 'exit']]);
+  }
+
+  // Layar hasil: pemenang maju ke depan dan membesar, disusul nama lain beserta poinnya
+  function showResults(list) {
+    state = 'over'; lanMenu = false; msg.classList.remove('on');
+    Tetris.sfx.play(list[0].id === selfId ? 'win' : 'over');
+    const box = $('res-list'); box.innerHTML = '';
+    const mk = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+    list.forEach((r, i) => {
+      const row = document.createElement('div');
+      row.className = 'res-row' + (i === 0 ? ' win' : '') + (r.id === selfId ? ' me' : '');
+      row.style.animationDelay = i === 0 ? '0s' : (0.9 + i * 0.15) + 's';
+      const name = r.name + (r.id === selfId ? ' (kamu)' : ''), pts = r.score + ' poin';
+      if (i === 0) row.append(mk('div', 'tag', '★ PEMENANG ★'), mk('div', 'nm', name), mk('div', 'pt', pts));
+      else row.append(mk('span', 'rk', '#' + r.rank), mk('span', 'nm', name), mk('span', 'pt', pts));
+      box.appendChild(row);
+    });
+    const rb = root.querySelector('#g-result .res-btns [data-m]');
+    rb.dataset.m = 'rematch'; rb.disabled = false; rb.textContent = 'Main Lagi';
+    $('res-note').textContent = 'Koin didapat: +' + earned;
+    $('g-result').classList.add('on'); stats();
+  }
+
   function onNet(m) {
-    if (!B || mode !== 'lan') return;
+    if (mode !== 'lan') return;
+    const peer = peers.find(p => p.id === (m.id !== undefined ? m.id : m.from));
     switch (m.t) {
-      case 'st':   B.grid = m.g; B.cur = m.c; B.lines = m.l; break;
-      case 'atk':  P.pending += m.n; Tetris.sfx.play('hit', m.n); attackFx($('g-b'), $('g-p'), m.n, true); break;
-      case 'gb':   if (P.speedUp()) speedFx(); break;           // lawan terkena batu
-      case 'over': end(true); break;
-      case 'left':
-        if (state === 'play') { end(true); showMsg('KAMU MENANG!', 'Lawan keluar dari pertandingan', [['Keluar', 'exit']]); }
-        else showMsg('LAWAN KELUAR', '', [['Keluar', 'exit']]);
+      case 'st':   if (peer) { peer.game.grid = m.g; peer.game.cur = m.c; peer.game.lines = m.l; peer.score = m.s; } break;
+      case 'atk':  P.pending += m.n; Tetris.sfx.play('hit', m.n); attackFx(peer ? peer.canvas : $('g-p'), $('g-p'), m.n, true); break;
+      case 'gb':   if (state === 'play' && P.speedUp()) speedFx(); break;           // ada pemain terkena batu
+      case 'over': if (peer) { peer.alive = false; peer.score = m.s; peer.card.classList.add('dead'); } break;
+      case 'end':  showResults(m.results); break;
+      case 'ready': if (state === 'over') $('res-note').textContent = 'Siap main lagi: ' + m.ids.length + '/' + m.total; break;
+      case 'room':                                             // pemain lain keluar saat layar hasil
+        if (state === 'over' && m.players.length < 2) {
+          const rb = root.querySelector('#g-result .res-btns [data-m]');
+          rb.dataset.m = 'toroom'; rb.disabled = false; rb.textContent = 'Ke Ruangan';
+          $('res-note').textContent = 'Pemain lain sudah keluar.';
+        }
         break;
-      case 'lost': state = 'over'; showMsg('KONEKSI TERPUTUS', 'Periksa koneksi jaringan', [['Keluar', 'exit']]); break;
-      case 'rematchreq': Tetris.ui.toast('Lawan mengajak main lagi'); break;
-      case 'start': if (state === 'over') reset(); break;
+      case 'lost': state = 'over'; $('g-result').classList.remove('on'); showMsg('KONEKSI TERPUTUS', 'Periksa koneksi jaringan', [['Keluar', 'exit']]); break;
+      case 'start': if (state !== 'play') { players = m.players; selfId = m.you; reset(); } break;      // main lagi
     }
   }
 
   const MSG = {
     resume, restart: () => reset(), exit: () => stop(),
     lanresume: () => { lanMenu = false; msg.classList.remove('on'); },
-    rematch: () => { Tetris.net.send({ t: 'rematch' }); showMsg('MENUNGGU LAWAN…', 'Lawan juga harus menekan Main Lagi', [['Keluar', 'exit']]); }
+    rematch: () => {
+      Tetris.net.send({ t: 'rematch' });
+      const rb = root.querySelector('#g-result .res-btns [data-m]'); rb.disabled = true; rb.textContent = 'Menunggu pemain lain…';
+    },
+    toroom: () => { teardown(); Tetris.features.lan.showRoom(); }
   };
   const ACT = {
     left: () => P.move(-1, 0), right: () => P.move(1, 0), down: () => P.softDrop(),
@@ -209,6 +281,7 @@ Tetris.session = (function () {
     Tetris.render.board(pctx, P, rise.p);
     Tetris.fx.step(fxList, dt); Tetris.fx.draw(pctx, fxList);
     if (B) Tetris.render.board(bctx, B, rise.b);
+    peers.forEach(p => { p.rise = Math.max(0, p.rise - dt * .25); Tetris.render.board(p.ctx, p.game, p.rise); });
     Tetris.render.preview(holdCtx, P.hold);
     Tetris.render.preview(nextCtx, P.queue[0]);
     if ((statT += dt) > 100) { statT = 0; stats(); }
@@ -236,10 +309,12 @@ Tetris.session = (function () {
   /* ---------- Masuk / keluar ---------- */
   function start(opts) {
     if (!root) build();
-    mode = opts.mode; cfg = Tetris.AI.levels[opts.level]; opp = opts.opp || null;
+    mode = opts.mode; cfg = Tetris.AI.levels[opts.level];
+    players = opts.players || []; selfId = opts.you; peers = [];
     diff = opts.diff || 'mudah';
     profile = (mode === 'solo' && Tetris.PROFILES[diff]) || Tetris.PROFILES.default;
-    root.classList.toggle('vs', mode !== 'solo');
+    root.classList.toggle('vs', mode === 'bot');
+    root.classList.toggle('multi', mode === 'lan');
     root.querySelector('.g-board').className = 'g-board fr-' + Tetris.save.data.equip.frame;   // bingkai dari Toko
     $('menu').classList.add('hide');
     root.classList.remove('hide');
@@ -250,11 +325,14 @@ Tetris.session = (function () {
     document.addEventListener('keydown', onKey);
     cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
   }
-  function stop() {
+  function teardown() {
     active = false; cancelAnimationFrame(raf); clearInterval(padTimer);
     document.removeEventListener('keydown', onKey);
     root.classList.add('hide');
-    if (mode === 'lan') { Tetris.features.lan.leaveMatch(); Tetris.features.lan.backToLobby(); return; }
+  }
+  function stop() {
+    teardown();
+    if (mode === 'lan') { Tetris.features.lan.leaveRoom(); return; }
     Tetris.menu.show(); Tetris.menu.showModes();
   }
 

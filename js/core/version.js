@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.8.0', title: 'Bermain Bersama 2-6 pemain',
+    items: ['Ruangan: buat atau gabung, 2 sampai 6 pemain', 'Papanmu besar, papan lawan kecil + nama & poin', 'Layar hasil: pemenang maju ke depan dan membesar', 'Tombol Main Lagi dan Kembali'] },
   { v: '0.7.2', title: 'Percepatan saat terkena batu',
     items: ['Terkena batu: kecepatan jatuh kedua pemain naik sedikit', 'Berlaku di Lawan Bot dan Bermain Bersama', 'Kotak TEMPO menampilkan kecepatan saat ini'] },
   { v: '0.7.1', title: 'Jeda kunci & tingkat Solo',

@@ -60,19 +60,19 @@ server.on('upgrade', (req, socket) => {
   addClient(socket);
 });
 
-/* ---------- Lobi & pertandingan ---------- */
-let nextId = 1;
-const clients = new Map();
+/* ---------- Lobi, ruangan (2-6 pemain) & pertandingan ---------- */
+let nextId = 1, nextRoom = 1;
+const clients = new Map(), rooms = new Map();
 
 function addClient(socket) {
   const c = { id: nextId++, socket, name: 'Pemain', ip: (socket.remoteAddress || '').replace('::ffff:', ''),
-    opp: null, invite: null, rematch: false, buf: Buffer.alloc(0) };
+    room: null, alive: false, score: 0, ready: false, buf: Buffer.alloc(0) };
   clients.set(c.id, c);
   socket.setNoDelay(true);
   socket.on('data', d => { c.buf = Buffer.concat([c.buf, d]); if (c.buf.length > 2e6) return socket.destroy(); parse(c); });
   socket.on('close', () => drop(c));
   socket.on('error', () => socket.destroy());
-  broadcastList();
+  broadcastLobby();
 }
 
 function parse(c) {
@@ -92,55 +92,99 @@ function parse(c) {
 }
 
 const send = (c, obj) => { if (c && !c.socket.destroyed) c.socket.write(frame(JSON.stringify(obj))); };
+const others = (c, fn) => { if (c.room) c.room.members.forEach(m => { if (m !== c) fn(m); }); };
 
-function broadcastList() {
-  const players = [...clients.values()].map(x => ({ id: x.id, name: x.name, ip: x.ip, busy: !!x.opp }));
-  clients.forEach(x => send(x, { t: 'list', you: x.id, players }));
+// Kirim daftar ruangan ke semua klien, dan info ruangan ke anggotanya
+function broadcastLobby() {
+  const list = [...rooms.values()].map(r => ({ id: r.id, name: (clients.get(r.host) || {}).name || '?',
+    count: r.members.length, max: r.max, state: r.state }));
+  clients.forEach(c => send(c, { t: 'lobby', you: c.id, rooms: list }));
+  rooms.forEach(r => {
+    const info = { t: 'room', id: r.id, host: r.host, max: r.max, state: r.state,
+      players: r.members.map(m => ({ id: m.id, name: m.name, ip: m.ip })) };
+    r.members.forEach(m => send(m, info));
+  });
 }
 
-function startMatch(a, b) {
-  a.opp = b; b.opp = a; a.rematch = b.rematch = false; a.invite = b.invite = null;
-  send(a, { t: 'start', opp: { id: b.id, name: b.name } });
-  send(b, { t: 'start', opp: { id: a.id, name: a.name } });
-  broadcastList();
+function startMatch(r) {
+  r.state = 'play'; r.order = [];
+  r.members.forEach(m => { m.alive = true; m.score = 0; m.ready = false; });
+  r.roster = r.members.map(m => ({ id: m.id, name: m.name, score: 0, alive: true }));
+  const players = r.members.map(m => ({ id: m.id, name: m.name }));
+  r.members.forEach(m => send(m, { t: 'start', players, you: m.id }));
+  broadcastLobby();
 }
-function endMatch(c) {
-  const o = c.opp; if (!o) return;
-  c.opp = o.opp = null; c.rematch = o.rematch = false;
-  send(o, { t: 'left' });
-  broadcastList();
+
+function checkEnd(r) {                                       // pertandingan selesai jika sisa <= 1 pemain
+  if (r.state !== 'play') return;
+  const alive = r.roster.filter(x => x.alive);
+  if (alive.length > 1) return;
+  const ordered = [...alive];                                // pemenang dulu, lalu yang gugur paling akhir, dst.
+  r.order.slice().reverse().forEach(id => { const e = r.roster.find(x => x.id === id); if (e && !ordered.includes(e)) ordered.push(e); });
+  ordered.forEach(e => { const m = clients.get(e.id); if (m && e.alive) e.score = m.score; });
+  const results = ordered.map((e, i) => ({ id: e.id, name: e.name, score: e.score, rank: i + 1 }));
+  r.state = 'result';
+  r.members.forEach(m => { m.alive = false; m.ready = false; send(m, { t: 'end', results }); });
+  broadcastLobby();
 }
-function drop(c) {
-  clients.delete(c.id); endMatch(c);
-  clients.forEach(x => { if (x.invite === c.id) x.invite = null; });
-  broadcastList();
+
+function eliminate(c) {
+  const r = c.room; if (!r || r.state !== 'play' || !c.alive) return;
+  c.alive = false;
+  const e = r.roster.find(x => x.id === c.id); if (e) { e.alive = false; e.score = c.score; }
+  r.order.push(c.id);
+  others(c, m => send(m, { t: 'over', id: c.id, s: c.score }));
+  checkEnd(r);
 }
+
+function leaveRoom(c) {
+  const r = c.room; if (!r) return;
+  eliminate(c);                                              // keluar saat bertanding = gugur
+  r.members = r.members.filter(m => m !== c);
+  c.room = null; c.alive = false; c.ready = false;
+  if (!r.members.length) rooms.delete(r.id);
+  else {
+    if (r.host === c.id) r.host = r.members[0].id;
+    if (r.state === 'result' && r.members.length < 2) r.state = 'wait';
+    if (r.state === 'result' && r.members.every(m => m.ready) && r.members.length > 1) startMatch(r);
+  }
+  broadcastLobby();
+}
+
+function drop(c) { leaveRoom(c); clients.delete(c.id); broadcastLobby(); }
 
 function handle(c, m) {
+  const r = c.room;
   switch (m.t) {
     case 'hello':
       c.name = String(m.name || 'Pemain').replace(/[<>&"']/g, '').slice(0, 14) || 'Pemain';
-      broadcastList(); break;
-    case 'invite': {
-      const o = clients.get(m.to);
-      if (!o || o === c || o.opp || c.opp) break;
-      c.invite = o.id; send(o, { t: 'invited', from: c.id, name: c.name }); send(c, { t: 'wait', name: o.name }); break;
+      broadcastLobby(); break;
+    case 'create': {
+      if (r) break;
+      const room = { id: nextRoom++, host: c.id, max: Math.min(6, Math.max(2, m.max | 0 || 6)), state: 'wait', members: [c], roster: [], order: [] };
+      rooms.set(room.id, room); c.room = room; broadcastLobby(); break;
     }
-    case 'accept': {
-      const o = clients.get(m.from);
-      if (o && o.invite === c.id && !o.opp && !c.opp) startMatch(o, c); break;
+    case 'join': {
+      const room = rooms.get(m.room);
+      if (r || !room || room.state !== 'wait' || room.members.length >= room.max) break;
+      room.members.push(c); c.room = room; broadcastLobby(); break;
     }
-    case 'decline': {
-      const o = clients.get(m.from);
-      if (o && o.invite === c.id) { o.invite = null; send(o, { t: 'declined', name: c.name }); } break;
+    case 'start': if (r && r.host === c.id && r.state === 'wait' && r.members.length >= 2) startMatch(r); break;
+    case 'leave': leaveRoom(c); break;
+    case 'st':                                               // papan saya -> semua lawan
+      if (r && r.state === 'play' && c.alive) { c.score = +m.s || 0; others(c, o => send(o, Object.assign({}, m, { id: c.id }))); } break;
+    case 'atk': {                                            // serangan batu -> satu lawan
+      const t = clients.get(m.to);
+      if (r && r.state === 'play' && c.alive && t && t.room === r && t.alive) send(t, { t: 'atk', n: m.n | 0, from: c.id }); break;
     }
-    case 'st': case 'atk': case 'over': case 'gb': if (c.opp) send(c.opp, m); break;      // diteruskan ke lawan
+    case 'gb': if (r && r.state === 'play') others(c, o => send(o, { t: 'gb', id: c.id })); break;
+    case 'over': if (r && r.state === 'play') { c.score = +m.s || c.score; eliminate(c); } break;
     case 'rematch':
-      if (!c.opp) break;
-      c.rematch = true;
-      if (c.opp.rematch) startMatch(c, c.opp); else send(c.opp, { t: 'rematchreq' });
+      if (!r || r.state !== 'result') break;
+      c.ready = true;
+      if (r.members.length > 1 && r.members.every(x => x.ready)) startMatch(r);
+      else { const ids = r.members.filter(x => x.ready).map(x => x.id); r.members.forEach(x => send(x, { t: 'ready', ids, total: r.members.length })); }
       break;
-    case 'leave': endMatch(c); break;
   }
 }
 

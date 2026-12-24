@@ -1,10 +1,11 @@
-/* Mode LAN (v0.6): lobi perangkat + pertandingan antar-pemain lewat server.js.
-   Alur: layar panduan kabel -> sambungkan -> daftar perangkat -> tantang/terima -> main. */
+/* Bermain Bersama lewat Wi-Fi / kabel LAN (2-6 pemain) lewat server.js.
+   Alur: panduan -> Sambungkan -> lobi (buat / gabung ruangan) -> ruang tunggu -> main -> hasil. */
 Tetris.features.lan = (function () {
   const $ = Tetris.$;
-  let kind = 'lan', root, ws = null, me = null, players = [], inviteFrom = null, closing = false, opened = false;
+  let kind = 'lan', root, ws = null, me = null, rooms = [], room = null, wantRoom = false;
+  let maxSel = 6, closing = false, opened = false;
 
-  // Dipakai session.js untuk mengirim data ke lawan
+  // Dipakai session.js untuk mengirim data ke pemain lain
   Tetris.net = { send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); } };
 
   function build() {
@@ -25,42 +26,60 @@ Tetris.features.lan = (function () {
         </div>
 
         <div id="lan-noserver">
-          <p>Mode LAN harus dibuka lewat server, bukan dengan klik dua kali <b>index.html</b>.</p>
+          <p>Mode ini harus dibuka lewat server, bukan dengan klik dua kali <b>index.html</b>.</p>
           <p><b>1.</b> Di komputer host, jalankan <b>jalankan-server.bat</b> (atau ketik <b>node server.js</b>).</p>
           <p><b>2.</b> Buka alamat yang tampil di jendela server, contoh <b>http://192.168.1.5:3000</b>.</p>
-          <p><b>3.</b> Masuk lagi ke Main → Bermain Bersama (LAN).</p>
+          <p><b>3.</b> Masuk lagi ke Main → Bermain Bersama.</p>
           <button class="btn back" id="lan-back0">← Kembali</button>
         </div>
 
         <div id="lan-lobby">
           <p id="lan-me"></p>
           <div class="lan-addr"></div>
-          <h4>PERANGKAT TERSAMBUNG</h4>
-          <div id="lan-list"></div>
+          <h4>BUAT RUANGAN</h4>
+          <p class="muted">Jumlah pemain maksimal (2-6):</p>
+          <div class="maxrow" id="lan-max"></div>
+          <button class="btn main" id="lan-create">Buat Ruangan</button>
+          <h4>RUANGAN TERSEDIA</h4>
+          <div id="lan-rooms"></div>
           <div class="lan-status" id="lan-note"></div>
-          <div id="lan-invite">
-            <p id="lan-inv-text"></p>
-            <div class="row"><button class="btn" id="lan-yes">Terima</button><button class="btn back" id="lan-no">Tolak</button></div>
-          </div>
           <button class="btn back" id="lan-back2">← Putus &amp; Kembali</button>
+        </div>
+
+        <div id="lan-room">
+          <h4 id="lan-room-title"></h4>
+          <div id="lan-members"></div>
+          <div class="lan-status" id="lan-room-note"></div>
+          <button class="btn main" id="lan-startbtn">Mulai Pertandingan</button>
+          <button class="btn back" id="lan-leave">← Keluar Ruangan</button>
         </div>
       </div>`;
     document.body.appendChild(root);
 
+    // pilihan jumlah pemain maksimal
+    for (let n = 2; n <= 6; n++) {
+      const b = document.createElement('button');
+      b.textContent = n; b.dataset.n = n; b.className = n === maxSel ? 'on' : '';
+      b.onclick = () => { maxSel = n; $('lan-max').querySelectorAll('button').forEach(x => x.classList.toggle('on', +x.dataset.n === n)); };
+      $('lan-max').appendChild(b);
+    }
+
     $('lan-connect').onclick = connect;
     ['lan-back0', 'lan-back1', 'lan-back2'].forEach(id => $(id).onclick = exit);
-    $('lan-yes').onclick = () => { Tetris.net.send({ t: 'accept', from: inviteFrom }); $('lan-invite').style.display = 'none'; };
-    $('lan-no').onclick = () => { Tetris.net.send({ t: 'decline', from: inviteFrom }); $('lan-invite').style.display = 'none'; inviteFrom = null; };
+    $('lan-create').onclick = () => { wantRoom = true; Tetris.net.send({ t: 'create', max: maxSel }); };
+    $('lan-startbtn').onclick = () => Tetris.net.send({ t: 'start' });
+    $('lan-leave').onclick = leaveRoom;
 
     addEventListener('online', netStatus);
     addEventListener('offline', () => { netStatus(); Tetris.ui.toast('Jaringan terputus. Periksa koneksimu!'); });
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && !root.classList.contains('hide') && !Tetris.session.isActive()) exit();
+      if (e.key !== 'Escape' || root.classList.contains('hide') || Tetris.session.isActive()) return;
+      if ($('lan-room').style.display === 'block') leaveRoom(); else exit();
     });
   }
 
   function panel(id) {
-    ['lan-cable', 'lan-noserver', 'lan-lobby'].forEach(p => { $(p).style.display = p === id ? 'block' : 'none'; });
+    ['lan-cable', 'lan-noserver', 'lan-lobby', 'lan-room'].forEach(p => { $(p).style.display = p === id ? 'block' : 'none'; });
   }
   function netStatus() {
     const type = navigator.connection && navigator.connection.type ? ' (' + navigator.connection.type + ')' : '';
@@ -77,17 +96,16 @@ Tetris.features.lan = (function () {
     try { ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); }
     catch (e) { $('lan-status').textContent = 'Gagal tersambung.'; return; }
     ws.onopen = () => {
-      opened = true;
+      opened = true; wantRoom = false; room = null;
       Tetris.net.send({ t: 'hello', name: nm });
-      panel('lan-lobby'); $('lan-invite').style.display = 'none';
-      $('lan-note').textContent = 'Pilih perangkat lalu tekan Tantang.';
+      panel('lan-lobby'); $('lan-note').textContent = 'Buat ruangan baru atau gabung ke ruangan yang ada.';
     };
     ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch (err) {} };
     ws.onclose = () => {
-      ws = null;
+      ws = null; room = null; wantRoom = false;
       if (closing) return;
       if (Tetris.session.isActive()) Tetris.session.onNet({ t: 'lost' });
-      else { panel('lan-cable'); }
+      else panel('lan-cable');
       $('lan-status').textContent = opened
         ? 'Koneksi terputus. Periksa koneksi jaringan dan pastikan server.js masih berjalan.'
         : 'Tidak bisa tersambung ke server. Pastikan server.js berjalan di komputer host dan ' + (kind === 'wifi' ? 'semua perangkat memakai Wi-Fi yang sama.' : 'kabel terpasang.');
@@ -97,42 +115,62 @@ Tetris.features.lan = (function () {
   function handle(m) {
     const inGame = Tetris.session.isActive();
     switch (m.t) {
-      case 'list': me = m.you; players = m.players; renderList(); break;
-      case 'invited':
-        if (inGame) break;
-        inviteFrom = m.from; $('lan-inv-text').textContent = m.name + ' menantangmu bermain!';
-        $('lan-invite').style.display = 'block'; Tetris.sfx.play('hit', 1); break;
-      case 'wait':     $('lan-note').textContent = 'Menunggu ' + m.name + ' menjawab…'; break;
-      case 'declined': $('lan-note').textContent = m.name + ' menolak tantanganmu.'; break;
+      case 'lobby': me = m.you; rooms = m.rooms; renderRooms(); break;
+      case 'room':
+        if (!wantRoom) break;                                  // pesan lama setelah keluar ruangan
+        room = m;
+        if (inGame) Tetris.session.onNet(m); else { panel('lan-room'); renderRoom(); }
+        break;
       case 'start':
         if (inGame) Tetris.session.onNet(m);
-        else { root.classList.add('hide'); $('lan-invite').style.display = 'none'; Tetris.session.start({ mode: 'lan', opp: m.opp }); }
+        else { root.classList.add('hide'); Tetris.session.start({ mode: 'lan', players: m.players, you: m.you }); }
         break;
-      default: if (inGame) Tetris.session.onNet(m);                // st, atk, over, left, rematchreq
+      default: if (inGame) Tetris.session.onNet(m);            // st, atk, gb, over, end, ready
     }
   }
 
-  function renderList() {
-    const self = players.find(p => p.id === me);
-    $('lan-me').textContent = 'Kamu: ' + (self ? self.name + ' (' + self.ip + ')' : '');
-    const box = $('lan-list'); box.innerHTML = '';
-    const others = players.filter(p => p.id !== me);
-    if (!others.length) {
+  /* ---------- Tampilan lobi & ruangan ---------- */
+  function row(infoMain, infoSub, btnText, disabled, onclick) {
+    const r = document.createElement('div'); r.className = 'lan-row';
+    const info = document.createElement('span');
+    const a = document.createElement('b'); a.textContent = infoMain;
+    const b = document.createElement('small'); b.textContent = infoSub;
+    info.append(a, b); r.appendChild(info);
+    if (btnText) {
+      const btn = document.createElement('button'); btn.className = 'btn'; btn.textContent = btnText;
+      btn.disabled = disabled; btn.onclick = onclick; r.appendChild(btn);
+    }
+    return r;
+  }
+
+  function renderRooms() {
+    $('lan-me').textContent = 'Kamu: ' + ($('lan-name').value.trim() || 'Pemain');
+    const box = $('lan-rooms'); box.innerHTML = '';
+    if (!rooms.length) {
       const p = document.createElement('p'); p.className = 'muted';
-      p.textContent = 'Belum ada perangkat lain. Buka game di perangkat lain, lalu masuk ke menu LAN.';
+      p.textContent = 'Belum ada ruangan. Buat ruangan, lalu minta temanmu bergabung.';
       box.appendChild(p); return;
     }
-    others.forEach(pl => {
-      const row = document.createElement('div'); row.className = 'lan-row';
-      const info = document.createElement('span');
-      const nm = document.createElement('b'); nm.textContent = pl.name;
-      const ip = document.createElement('small'); ip.textContent = pl.ip;
-      info.append(nm, ip);
-      const btn = document.createElement('button'); btn.className = 'btn';
-      btn.textContent = pl.busy ? 'Sedang main' : 'Tantang'; btn.disabled = pl.busy;
-      btn.onclick = () => Tetris.net.send({ t: 'invite', to: pl.id });
-      row.append(info, btn); box.appendChild(row);
+    rooms.forEach(r => {
+      const open = r.state === 'wait' && r.count < r.max;
+      box.appendChild(row('Ruangan ' + r.name, r.count + '/' + r.max + ' pemain · ' + (r.state === 'wait' ? 'Menunggu' : 'Sedang main'),
+        open ? 'Gabung' : r.count >= r.max ? 'Penuh' : 'Main', !open,
+        () => { wantRoom = true; Tetris.net.send({ t: 'join', room: r.id }); }));
     });
+  }
+
+  function renderRoom() {
+    if (!room) return;
+    const host = room.players.find(p => p.id === room.host);
+    $('lan-room-title').textContent = 'RUANGAN ' + (host ? host.name.toUpperCase() : '') + '  (' + room.players.length + '/' + room.max + ')';
+    const box = $('lan-members'); box.innerHTML = '';
+    room.players.forEach(p => box.appendChild(row((p.id === room.host ? '★ ' : '') + p.name + (p.id === me ? ' (kamu)' : ''), p.ip)));
+    const isHost = room.host === me;
+    $('lan-startbtn').style.display = isHost ? 'block' : 'none';
+    $('lan-startbtn').disabled = room.players.length < 2;
+    $('lan-room-note').textContent = isHost
+      ? (room.players.length < 2 ? 'Menunggu pemain lain bergabung…' : 'Tekan Mulai jika semua sudah siap.')
+      : 'Menunggu host memulai pertandingan…';
   }
 
   /* ---------- Panduan & alamat ---------- */
@@ -149,7 +187,6 @@ Tetris.features.lan = (function () {
       <p><b>3.</b> Isi namamu, lalu tekan Sambungkan.</p>`;
     addresses();
   }
-  // Alamat server dibaca dari server.js (/info) supaya pemain lain tahu alamat yang harus dibuka
   function addresses() {
     const els = document.querySelectorAll('.lan-addr');
     els.forEach(el => { el.textContent = ''; });
@@ -179,20 +216,22 @@ Tetris.features.lan = (function () {
     else panel('lan-cable');
   }
   function exit() {
-    closing = true; if (ws) ws.close(); ws = null;
+    closing = true; if (ws) ws.close(); ws = null; room = null; wantRoom = false;
     root.classList.add('hide');
     Tetris.menu.show(); Tetris.menu.showTogether();
   }
 
-  // Dipanggil session.js saat keluar dari pertandingan
-  function leaveMatch() { Tetris.net.send({ t: 'leave' }); }
-  function backToLobby() {
-    root.classList.remove('hide');
-    Tetris.music.play('lobby');
-    $('lan-invite').style.display = 'none';
-    if (ws && ws.readyState === 1) { panel('lan-lobby'); $('lan-note').textContent = 'Pertandingan selesai. Tantang lagi?'; }
+  // Dipakai session.js
+  function leaveRoom() {                                       // keluar ruangan -> kembali ke daftar ruangan
+    Tetris.net.send({ t: 'leave' }); wantRoom = false; room = null;
+    root.classList.remove('hide'); Tetris.music.play('lobby');
+    if (ws && ws.readyState === 1) { panel('lan-lobby'); $('lan-note').textContent = 'Kamu keluar dari ruangan.'; }
     else panel('lan-cable');
   }
+  function showRoom() {                                        // kembali ke ruang tunggu (tanpa keluar ruangan)
+    root.classList.remove('hide'); Tetris.music.play('lobby');
+    if (room && ws && ws.readyState === 1) { panel('lan-room'); renderRoom(); } else leaveRoom();
+  }
 
-  return { start, leaveMatch, backToLobby };
+  return { start, leaveRoom, showRoom };
 })();

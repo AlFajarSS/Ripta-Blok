@@ -40,8 +40,10 @@ Saat Windows menanyakan izin firewall, pilih **Izinkan akses** (jaringan Pribadi
 1. **Semua pemain** (termasuk HOST) membuka alamat dari jendela server di browser.
    - Pemain 2 mengetik alamat itu di browser, misalnya `http://192.168.10.1:3000`
 2. Menu → **Main** → **Bermain Bersama** → **Menggunakan Wi-Fi** (atau **Menggunakan LAN**) → isi nama → **Sambungkan**.
-3. Satu pemain menekan **Tantang** pada nama lawan; lawan menekan **Terima**.
-4. Pertandingan dimulai. Hancurkan banyak baris untuk mengirim batu ke lawan.
+3. Satu pemain menekan **Buat Ruangan** (pilih jumlah pemain maksimal 2-6). Pemain lain menekan **Gabung** pada ruangan itu.
+4. Setelah semua masuk, pembuat ruangan menekan **Mulai Pertandingan** (minimal 2 pemain).
+5. Papanmu tampil besar, papan lawan kecil lengkap dengan nama dan poin. Hancurkan banyak baris untuk mengirim batu ke lawan.
+6. Pemain terakhir yang bertahan menang. Di layar hasil tekan **Main Lagi** (semua pemain harus menekannya) atau **Kembali**.
 
 ## Jika tidak berhasil
 - "Tidak bisa tersambung ke server": pastikan jendela server masih terbuka dan alamatnya benar.
