@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.8.1', title: 'Balok lebih sulit ditebak',
+    items: ['Urutan balok diacak murni (bukan 7-bag)', 'Berlaku di semua mode', 'Pengaman: tidak lebih dari 2 balok sama berturut-turut'] },
   { v: '0.8.0', title: 'Bermain Bersama 2-6 pemain',
     items: ['Ruangan: buat atau gabung, 2 sampai 6 pemain', 'Papanmu besar, papan lawan kecil + nama & poin', 'Layar hasil: pemenang maju ke depan dan membesar', 'Tombol Main Lagi dan Kembali'] },
   { v: '0.7.2', title: 'Percepatan saat terkena batu',

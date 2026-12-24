@@ -37,7 +37,7 @@
 
     reset() {
       this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(0));
-      this.bag = []; this.queue = []; this.hold = null; this.canHold = true;
+      this.since = Array(7).fill(0); this.hist = []; this.queue = []; this.hold = null; this.canHold = true;
       this.score = 0; this.lines = 0; this.level = 1;
       this.over = false; this.pending = 0; this.acc = 0; this.combo = 0; this.boost = 0;
       this.spawn(this.pull());
@@ -51,15 +51,21 @@
     }
     speedUp() { if (this.boost >= 15) return false; this.boost++; return true; }
 
+    // Acak murni (bukan 7-bag) supaya urutan balok sulit ditebak.
+    // Dua pengaman agar tetap adil: tidak ada balok yang sama lebih dari 2x berturut-turut,
+    // dan balok yang tidak keluar selama 21 kali pengambilan dipaksa muncul.
+    draw() {
+      let id = this.since.findIndex(n => n >= 21);
+      if (id < 0) id = Math.floor(Math.random() * 7);
+      const h = this.hist;
+      while (h.length >= 2 && h[h.length - 1] === id && h[h.length - 2] === id) id = Math.floor(Math.random() * 7);
+      this.since = this.since.map((n, i) => (i === id ? 0 : n + 1));
+      h.push(id); if (h.length > 2) h.shift();
+      return id;
+    }
+
     pull() {
-      while (this.queue.length < 5) {
-        if (!this.bag.length) {
-          const b = [0, 1, 2, 3, 4, 5, 6];
-          for (let i = 6; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; }
-          this.bag.push(...b);
-        }
-        this.queue.push(this.bag.shift());
-      }
+      while (this.queue.length < 5) this.queue.push(this.draw());
       return this.queue.shift();
     }
 

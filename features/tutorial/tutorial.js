@@ -9,7 +9,7 @@ Tetris.features.tutorial = (function () {
       <p>Susun balok yang jatuh supaya membentuk <b>baris penuh tanpa celah</b>. Baris penuh akan hancur dan memberi skor serta <b>koin</b>.</p>
       <p>Permainan berakhir jika tumpukan balok mencapai bagian atas papan.</p>
       <canvas data-demo="pieces" width="462" height="64"></canvas>
-      <p>Ada 7 jenis balok. Saat balok sudah menyentuh dasar, ada <b>jeda singkat</b> sebelum terkunci (balok meredup). Manfaatkan untuk menggeser atau memutarnya.</p>` },
+      <p>Ada 7 jenis balok yang keluar <b>acak murni</b>, jadi urutannya sulit ditebak. Saat balok sudah menyentuh dasar, ada <b>jeda singkat</b> sebelum terkunci (balok meredup). Manfaatkan untuk menggeser atau memutarnya.</p>` },
 
     { title: '2. Tombol', html: `
       <table class="keytable">
