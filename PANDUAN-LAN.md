@@ -106,6 +106,7 @@ Jendela server menampilkan alamat seperti ini:
 ## Langkah 4: Bermain
 
 1. **Semua pemain** (termasuk host) membuka alamat dari jendela server di browser, misalnya `http://192.168.1.5:3000`.
+   Di mode **Wi-Fi**, HP tinggal memindai **kode QR** yang tampil di layar Sambungkan atau lobi, lalu membuka link-nya.
    Jangan membuka `index.html` dengan klik dua kali untuk mode ini.
 2. Pilih **Main → Bermain Bersama → Menggunakan Wi-Fi** (atau **Menggunakan LAN**).
 3. Isi namamu, lalu tekan **Sambungkan**.

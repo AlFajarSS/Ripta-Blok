@@ -5,7 +5,7 @@
 **Susun Balok, Hancurkan Baris, dan Kalahkan Lawanmu: Solo, Lawan Bot, hingga Bermain Bersama 2-6 Pemain!**
 *Stack Blocks, Clear Lines, and Beat Your Rivals: Solo, vs Bot, and 2-6 Player Multiplayer!*
 
-![Version](https://img.shields.io/badge/Version-v0.9.0-0a7bbd?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v0.9.1-0a7bbd?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20Browser%20(Desktop%20%26%20Mobile)-3fb618?style=flat-square)
 ![Mode](https://img.shields.io/badge/Mode-Solo%20%7C%20Bot%20%7C%20Wi--Fi%20%26%20LAN-e07b39?style=flat-square)
 ![Tech](https://img.shields.io/badge/Tech-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS%20%7C%20Node.js-d4aa00?style=flat-square)
@@ -135,7 +135,7 @@ Daftar item ada di `js/core/items.js`.
 **Bermain Bersama** (Wi-Fi atau LAN):
 
 1. Di satu komputer (host), pasang [Node.js](https://nodejs.org) lalu jalankan `jalankan-server.bat` atau ketik `node server.js`.
-2. Semua pemain membuka alamat yang tampil di jendela server, misalnya `http://192.168.1.5:3000`.
+2. Semua pemain membuka alamat yang tampil di jendela server, misalnya `http://192.168.1.5:3000`. Di mode Wi-Fi, HP tinggal memindai **kode QR** yang tampil di lobi.
 3. Pilih **Main → Bermain Bersama → Menggunakan Wi-Fi / LAN**, lalu buat atau gabung ruangan.
 
 Panduan lengkap (termasuk kabel langsung antar komputer dan firewall): [`PANDUAN-LAN.md`](PANDUAN-LAN.md).
@@ -156,7 +156,7 @@ Ripta-Blok/
 
 | Versi | Isi |
 |---|---|
-| v0.9.0 | Toko diperluas: 12 tema, 12 skin balok, 10 efek, 12 bingkai |
+| v0.9.x | Toko diperluas (12 tema, 12 skin balok, 10 efek, 12 bingkai) dan kode QR untuk Wi-Fi |
 | v0.8.x | Bermain Bersama 2-6 pemain, layar hasil, tingkat prediksi balok |
 | v0.7.x | Bermain lewat Wi-Fi, tingkat Solo, jeda kunci, percepatan saat terkena batu |
 | v0.6.0 | Mode LAN (server.js) |
@@ -269,7 +269,7 @@ Every **line** you clear earns **10 coins**. Coins and items are saved in your b
 **Multiplayer** (Wi-Fi or LAN):
 
 1. On one computer (the host), install [Node.js](https://nodejs.org), then run `jalankan-server.bat` or type `node server.js`.
-2. Every player opens the address shown in the server window, for example `http://192.168.1.5:3000`.
+2. Every player opens the address shown in the server window, for example `http://192.168.1.5:3000`. In Wi-Fi mode, phones can simply scan the **QR code** shown in the lobby.
 3. Choose **Play → Play Together → Wi-Fi / LAN**, then create or join a room.
 
 Full guide (direct cable between two computers, firewall): [`PANDUAN-LAN.md`](PANDUAN-LAN.md) (Indonesian).

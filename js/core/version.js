@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.9.1', title: 'Kode QR untuk Wi-Fi',
+    items: ['Mode Wi-Fi menampilkan kode QR di lobi', 'HP tinggal memindai untuk membuka game', 'Pembuat QR bawaan, tanpa library'] },
   { v: '0.9.0', title: 'Toko lebih lengkap',
     items: ['Latar: 12 tema (+6 baru)', 'Balok: 12 skin (+6 baru)', 'Efek hancur: 10 efek (+5 baru)', 'Bingkai: 12 bingkai (+6 baru)', 'Harga mulai 500 sampai 6000 koin'] },
   { v: '0.8.2', title: 'Tingkat prediksi balok',

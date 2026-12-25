@@ -18,6 +18,7 @@ Tetris.features.lan = (function () {
         <div id="lan-cable">
           <div id="lan-guide"></div>
           <div class="lan-addr"></div>
+          <div class="lan-qrbox"><canvas class="lan-qr"></canvas><small>Pindai dengan kamera HP untuk membuka game</small></div>
           <input id="lan-name" maxlength="14" placeholder="Namamu" autocomplete="off">
           <div class="lan-status" id="lan-net"></div>
           <div class="lan-status warn" id="lan-status"></div>
@@ -36,6 +37,7 @@ Tetris.features.lan = (function () {
         <div id="lan-lobby">
           <p id="lan-me"></p>
           <div class="lan-addr"></div>
+          <div class="lan-qrbox"><canvas class="lan-qr"></canvas><small>Pindai dengan kamera HP untuk membuka game</small></div>
           <h4>BUAT RUANGAN</h4>
           <p class="muted">Jumlah pemain maksimal (2-6):</p>
           <div class="maxrow" id="lan-max"></div>
@@ -190,6 +192,8 @@ Tetris.features.lan = (function () {
   function addresses() {
     const els = document.querySelectorAll('.lan-addr');
     els.forEach(el => { el.textContent = ''; });
+    const boxes = document.querySelectorAll('.lan-qrbox');
+    boxes.forEach(b => b.classList.remove('on'));
     if (!/^https?:$/.test(location.protocol)) return;
     fetch('/info').then(r => r.json()).then(info => {
       let list = info.addresses.filter(a => a.kind === kind);
@@ -197,6 +201,9 @@ Tetris.features.lan = (function () {
       const txt = list.length ? 'Alamat untuk pemain lain: ' + list.map(a => a.url).join('  atau  ')
                               : 'Alamat belum terdeteksi — pastikan komputer host tersambung ke jaringan.';
       els.forEach(el => { el.textContent = txt; });
+      if (kind === 'wifi' && list.length) {                       // Wi-Fi: tampilkan QR agar HP tinggal memindai
+        try { document.querySelectorAll('.lan-qr').forEach(c => Tetris.qr.draw(c, list[0].url, 170)); boxes.forEach(b => b.classList.add('on')); } catch (e) {}
+      }
     }).catch(() => {});
   }
 
