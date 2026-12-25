@@ -1,6 +1,6 @@
 {
   "name": "ripta-blok",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "Ripta-Blok: game Tetris pixel art di browser dengan mode Solo, Lawan Bot, dan Bermain Bersama 2-6 pemain lewat Wi-Fi/LAN.",
   "main": "server.js",
   "scripts": {

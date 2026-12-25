@@ -53,6 +53,8 @@
 
 /* Bingkai pelangi bergerak */
 .fr-rainbow{animation:rainbow 4s linear infinite}
+.fr-lava{animation:rainbow 3s linear infinite}
+.fr-diamond{animation:rainbow 2.5s linear infinite}
 @keyframes rainbow{to{background-position:300% 0}}
 
 /* Hormati pengaturan "kurangi gerakan" */

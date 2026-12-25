@@ -45,6 +45,13 @@
 .fr-gold{--fb:linear-gradient(135deg,#fff2a8,#ffd24d 40%,#b8860b);--fs:0 0 28px #ffd24dbb,8px 8px 0 3px #000}
 .fr-rainbow{--fb:linear-gradient(90deg,#ff5f7a,#ffd24d,#39ff8f,#4de1ff,#b57bff,#ff5f7a);--fs:0 0 28px #ffffff55,8px 8px 0 3px #000}
 .g-board.fr-rainbow,.fprev.fr-rainbow{background-size:300% 100%}
+.fr-wood{--fb:repeating-linear-gradient(90deg,#9a6a35 0 9px,#6e4520 9px 11px)}
+.fr-carbon{--fb:repeating-linear-gradient(45deg,#2a2a2e 0 4px,#121214 4px 8px);--fs:0 0 20px #ffffff22,8px 8px 0 3px #000}
+.fr-emerald{--fb:linear-gradient(135deg,#9dffd0,#19c37d 50%,#0a6b45);--fs:0 0 26px #19c37dbb,8px 8px 0 3px #000}
+.fr-lava{--fb:linear-gradient(120deg,#ffdd55,#ff6a00,#c1121f,#ff6a00,#ffdd55);--fs:0 0 30px #ff6a00cc,8px 8px 0 3px #000}
+.fr-galaxy{--fb:radial-gradient(circle at 18% 28%,#fff 0 1px,transparent 2px),radial-gradient(circle at 72% 62%,#fff 0 1px,transparent 2px),radial-gradient(circle at 42% 84%,#cfe 0 1px,transparent 2px),radial-gradient(circle at 86% 18%,#fff 0 1px,transparent 2px),linear-gradient(135deg,#17176b,#5b2a9e 55%,#0b0b3a);--fs:0 0 28px #7a5cff99,8px 8px 0 3px #000}
+.fr-diamond{--fb:linear-gradient(110deg,#e8fbff,#7fe3ff,#ffffff,#7fe3ff,#e8fbff);--fs:0 0 32px #bff4ffcc,8px 8px 0 3px #000}
+.g-board.fr-lava,.fprev.fr-lava,.g-board.fr-diamond,.fprev.fr-diamond{background-size:300% 100%}
 
 /* Efek serangan */
 .shot{position:fixed;width:10px;height:10px;z-index:15;pointer-events:none;background:#ff5f7a;

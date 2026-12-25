@@ -46,6 +46,59 @@ Tetris.render = {
       g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1;
       g.beginPath(); g.moveTo(x, y + s); g.lineTo(x + s, y); g.moveTo(x + s / 2, y); g.lineTo(x + s, y + s / 2); g.stroke();
       g.fillStyle = '#fff'; g.fillRect(x + 3, y + 3, 3, 3);
+    },
+    outline(g, x, y, s, c) {
+      const a0 = g.globalAlpha;
+      g.globalAlpha = a0 * .2; g.fillStyle = c; g.fillRect(x, y, s, s);
+      g.globalAlpha = a0; g.strokeStyle = c; g.lineWidth = 3; g.strokeRect(x + 2, y + 2, s - 4, s - 4);
+      g.globalAlpha = a0 * .6; g.fillStyle = c; g.fillRect(x + s * .35, y + s * .35, s * .3, s * .3);
+    },
+    retro(g, x, y, s, c) {
+      const k = Math.max(2, Math.round(s / 6));
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(x + k, y + k, k * 1.5, k * 1.5);
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(x, y + s - k, s, k); g.fillRect(x + s - k, y, k, s);
+      g.strokeStyle = '#000'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+    },
+    glass(g, x, y, s, c) {
+      const a0 = g.globalAlpha;
+      g.globalAlpha = a0 * .55; g.fillStyle = c; g.fillRect(x, y, s, s);
+      g.globalAlpha = a0;
+      const gr = g.createLinearGradient(x, y, x, y + s);
+      gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.5, 'rgba(255,255,255,.08)'); gr.addColorStop(1, 'rgba(255,255,255,.25)');
+      g.fillStyle = gr; g.fillRect(x, y, s, s);
+      g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.strokeRect(x + 1, y + 1, s - 2, s - 2);
+      g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(x + 3, y + 3, s * .35, 2);
+    },
+    metal(g, x, y, s, c) {
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      const gr = g.createLinearGradient(x, y, x + s, y + s);
+      gr.addColorStop(0, 'rgba(255,255,255,.65)'); gr.addColorStop(.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)');
+      g.fillStyle = gr; g.fillRect(x, y, s, s);
+      g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+      const r = Math.max(2, s * .09); g.fillStyle = '#d8d8e0';
+      [[3, 3], [s - 3 - r, 3], [3, s - 3 - r], [s - 3 - r, s - 3 - r]].forEach(([dx, dy]) => g.fillRect(x + dx, y + dy, r, r));
+    },
+    gem(g, x, y, s, c) {
+      const m = s / 2;
+      const tri = (a, b, d, e, f, h, fill) => { g.fillStyle = fill; g.beginPath(); g.moveTo(a, b); g.lineTo(d, e); g.lineTo(f, h); g.closePath(); g.fill(); };
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      tri(x, y, x + s, y, x + m, y + m, 'rgba(255,255,255,.4)');
+      tri(x, y, x, y + s, x + m, y + m, 'rgba(255,255,255,.15)');
+      tri(x + s, y, x + s, y + s, x + m, y + m, 'rgba(0,0,0,.2)');
+      tri(x, y + s, x + s, y + s, x + m, y + m, 'rgba(0,0,0,.4)');
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+      g.fillStyle = '#fff'; g.fillRect(x + m - 1, y + m - 1, 2, 2);
+    },
+    hologram(g, x, y, s, c) {                                  // warna pelangi bergeser (beranimasi)
+      const t = Date.now() / 12;
+      g.fillStyle = c; g.fillRect(x, y, s, s);
+      const gr = g.createLinearGradient(x, y, x + s, y + s);
+      for (let i = 0; i <= 3; i++) gr.addColorStop(i / 3, 'hsla(' + ((t + i * 70 + x * 1.5 + y) % 360) + ',100%,65%,.55)');
+      g.fillStyle = gr; g.fillRect(x, y, s, s);
+      g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, s - 1, s - 1);
+      g.save(); g.beginPath(); g.rect(x, y, s, s); g.clip();
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + ((t * .8) % (s * 3)) - s, y, s * .18, s); g.restore();
     }
   },
 
