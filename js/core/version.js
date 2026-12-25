@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.10.0', title: 'Pengaturan & kontrol',
+    items: ['Menu Pengaturan: ubah tombol (2 slot per aksi)', 'Kecepatan geser saat tombol ditahan bisa diatur', 'Putar berlawanan arah jarum jam (Z)', 'Pratinjau 1-5 balok berikutnya', 'Bayangan dan garis kotak bisa dimatikan', 'Volume musik dan efek suara terpisah'] },
   { v: '0.9.1', title: 'Kode QR untuk Wi-Fi',
     items: ['Mode Wi-Fi menampilkan kode QR di lobi', 'HP tinggal memindai untuk membuka game', 'Pembuat QR bawaan, tanpa library'] },
   { v: '0.9.0', title: 'Toko lebih lengkap',

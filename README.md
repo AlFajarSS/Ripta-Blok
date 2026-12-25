@@ -5,7 +5,7 @@
 **Susun Balok, Hancurkan Baris, dan Kalahkan Lawanmu: Solo, Lawan Bot, hingga Bermain Bersama 2-6 Pemain!**
 *Stack Blocks, Clear Lines, and Beat Your Rivals: Solo, vs Bot, and 2-6 Player Multiplayer!*
 
-![Version](https://img.shields.io/badge/Version-v0.9.1-0a7bbd?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v0.10.0-0a7bbd?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20Browser%20(Desktop%20%26%20Mobile)-3fb618?style=flat-square)
 ![Mode](https://img.shields.io/badge/Mode-Solo%20%7C%20Bot%20%7C%20Wi--Fi%20%26%20LAN-e07b39?style=flat-square)
 ![Tech](https://img.shields.io/badge/Tech-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS%20%7C%20Node.js-d4aa00?style=flat-square)
@@ -49,6 +49,7 @@
 - 🪨 **Serangan batu:** hancurkan banyak baris untuk mengirim baris batu ke lawan.
 - 🛒 **Toko dan koin:** tema latar, skin balok, efek hancur baris, dan bingkai papan.
 - 🎵 **Musik dan efek suara:** musik berbeda untuk lobi dan permainan.
+- ⚙️ **Pengaturan:** ubah tombol, kecepatan geser saat ditahan, jumlah balok berikutnya (1-5), bayangan, dan volume.
 - 📱 **Layar sentuh:** tombol kontrol muncul otomatis di HP dan tablet.
 - 📖 **Tutorial** 5 halaman di dalam game.
 
@@ -86,13 +87,14 @@
 | Aksi | Keyboard |
 |---|---|
 | Geser kiri / kanan | `A` `D` atau `←` `→` |
-| Putar | `W` atau `↑` |
+| Putar searah jarum jam | `W` atau `↑` |
+| Putar berlawanan | `Z` atau `Ctrl` |
 | Turun lebih cepat | `S` atau `↓` |
 | Jatuhkan langsung | `Spasi` |
 | Simpan balok (Tahan) | `C` atau `Shift` |
 | Jeda / menu | `P` atau `Esc` |
 
-Di layar sentuh, tombol kontrol muncul di bawah papan.
+Semua tombol bisa diubah di menu **Pengaturan**. Di layar sentuh, tombol kontrol muncul di bawah papan.
 
 ### Serangan Batu
 
@@ -156,6 +158,7 @@ Ripta-Blok/
 
 | Versi | Isi |
 |---|---|
+| v0.10.0 | Menu Pengaturan, putar dua arah, pratinjau 1-5 balok, auto-repeat tombol |
 | v0.9.x | Toko diperluas (12 tema, 12 skin balok, 10 efek, 12 bingkai) dan kode QR untuk Wi-Fi |
 | v0.8.x | Bermain Bersama 2-6 pemain, layar hasil, tingkat prediksi balok |
 | v0.7.x | Bermain lewat Wi-Fi, tingkat Solo, jeda kunci, percepatan saat terkena batu |
@@ -199,6 +202,7 @@ Catatan lengkap tiap versi bisa dilihat di dalam game (klik label versi di kanan
 - 🪨 **Stone attacks:** clear several lines at once to send stone rows to your opponents.
 - 🛒 **Shop and coins:** background themes, block skins, line-clear effects, and board frames.
 - 🎵 **Music and sound effects:** separate music for the lobby and in-game.
+- ⚙️ **Settings:** remap keys, tune hold-to-repeat speed, choose 1-5 next pieces, toggle the ghost piece, and set volumes.
 - 📱 **Touch controls** appear automatically on phones and tablets.
 - 📖 **5-page tutorial** built into the game.
 
@@ -222,13 +226,14 @@ Catatan lengkap tiap versi bisa dilihat di dalam game (klik label versi di kanan
 | Action | Keyboard |
 |---|---|
 | Move left / right | `A` `D` or `←` `→` |
-| Rotate | `W` or `↑` |
+| Rotate clockwise | `W` or `↑` |
+| Rotate counter-clockwise | `Z` or `Ctrl` |
 | Soft drop | `S` or `↓` |
 | Hard drop | `Space` |
 | Hold | `C` or `Shift` |
 | Pause / menu | `P` or `Esc` |
 
-On touch screens, control buttons appear under the board.
+All keys can be remapped in **Settings**. On touch screens, control buttons appear under the board.
 
 ### Stone Attacks
 

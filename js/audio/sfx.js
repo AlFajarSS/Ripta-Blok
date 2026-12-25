@@ -25,6 +25,7 @@ Tetris.sfx = {
   play(name, n) {
     if (Tetris.music.muted) return;
     const c = this.get(); if (!c) return;
+    this.out.gain.value = .5 * Tetris.settings.data.vSfx / 80;                // volume dari Pengaturan
     const t = c.currentTime;
     switch (name) {
       case 'drop':   this.tone(140, t, .09, 'square', .22, 55); break;

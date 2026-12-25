@@ -13,10 +13,11 @@
   const GARBAGE = 8;                                           // kode warna baris sampah di grid
 
   const rotate = m => m[0].map((_, i) => m.map(r => r[i]).reverse());
+  const rotateL = m => m[0].map((_, i) => m.map(r => r[r.length - 1 - i]));      // putar berlawanan arah jarum jam
   const clone = m => m.map(r => r.slice());
 
   Tetris.PIECES = NAMES.map(n => SHAPES[n]);
-  Tetris.rotate = rotate;
+  Tetris.rotate = rotate; Tetris.rotateL = rotateL;
 
   // Profil kecepatan: start = jeda awal (ms) tiap turun 1 kotak, factor = pengali per level (1 = tidak berubah),
   // min = batas tercepat, lock = jeda (ms) sebelum balok dikunci setelah menyentuh dasar.
@@ -86,7 +87,7 @@
     }
 
     pull() {
-      while (this.queue.length < 5) this.queue.push(this.draw());
+      while (this.queue.length < 6) this.queue.push(this.draw());
       return this.queue.shift();
     }
 
@@ -120,9 +121,9 @@
     // Menggeser/memutar saat sudah di dasar memperpanjang jeda kunci (maksimal 15 kali per posisi)
     bump() { if (this.lockT > 0 && this.resets < 15) { this.lockT = 0; this.resets++; } }
     grounded() { return this.collide(this.cur.m, this.cur.x, this.cur.y + 1); }
-    turn() {
+    turn(dir) {                                                 // dir: 1 = searah jarum jam, -1 = berlawanan
       if (this.over) return;
-      const nm = rotate(this.cur.m);
+      const nm = dir < 0 ? rotateL(this.cur.m) : rotate(this.cur.m);
       for (const [kx, ky] of KICKS) if (!this.collide(nm, this.cur.x + kx, this.cur.y + ky)) {
         this.cur.m = nm; this.cur.x += kx; this.cur.y += ky; this.bump(); return;
       }

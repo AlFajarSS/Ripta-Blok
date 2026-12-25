@@ -130,13 +130,27 @@ Tetris.render = {
     m.forEach((row, r) => row.forEach((v, c) => { if (v) this.cell(g, ox + (c - c0) * s, oy + (r - r0) * s, s, Tetris.COLORS[id]); }));
   },
 
+  // Beberapa balok berikutnya (balok pertama lebih besar)
+  previewQueue(g, ids) {
+    g.clearRect(0, 0, g.canvas.width, g.canvas.height);
+    let top = 0;
+    ids.forEach((id, i) => {
+      const m = Tetris.PIECES[id], s = i === 0 ? 20 : 14, slot = i === 0 ? 80 : 56;
+      let r0 = 9, r1 = -1, c0 = 9, c1 = -1;
+      m.forEach((row, r) => row.forEach((v, c) => { if (v) { r0 = Math.min(r0, r); r1 = Math.max(r1, r); c0 = Math.min(c0, c); c1 = Math.max(c1, c); } }));
+      const ox = (100 - (c1 - c0 + 1) * s) / 2, oy = top + (slot - (r1 - r0 + 1) * s) / 2;
+      m.forEach((row, r) => row.forEach((v, c) => { if (v) this.cell(g, ox + (c - c0) * s, oy + (r - r0) * s, s, Tetris.COLORS[id], i === 0 ? 1 : .8); }));
+      top += slot;
+    });
+  },
+
   // Papan permainan lengkap (kotak, bayangan, balok aktif)
   board(g, game, rise) {
     const C = this.CELL, W = game.cols * C, H = game.rows * C;
     g.clearRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,.05)';
-    for (let i = 1; i < game.cols; i++) { g.beginPath(); g.moveTo(i * C, 0); g.lineTo(i * C, H); g.stroke(); }
-    for (let i = 1; i < game.rows; i++) { g.beginPath(); g.moveTo(0, i * C); g.lineTo(W, i * C); g.stroke(); }
+    g.strokeStyle = 'rgba(255,255,255,.05)'; const showGrid = Tetris.settings.data.grid;
+    for (let i = 1; showGrid && i < game.cols; i++) { g.beginPath(); g.moveTo(i * C, 0); g.lineTo(i * C, H); g.stroke(); }
+    for (let i = 1; showGrid && i < game.rows; i++) { g.beginPath(); g.moveTo(0, i * C); g.lineTo(W, i * C); g.stroke(); }
 
     g.save(); g.translate(0, rise || 0);                       // rise: baris batu "naik" dari bawah
     game.grid.forEach((row, r) => row.forEach((v, c) => {
@@ -147,10 +161,11 @@ Tetris.render = {
 
     if (game.over || !game.cur) return;
     const gy = game.ghostY(), { m, x, y, id } = game.cur;
+    const showGhost = !game.own || Tetris.settings.data.ghost;                // pengaturan bayangan hanya untuk papanku
     const la = game.lockT > 0 ? 1 - .45 * Math.min(1, game.lockT / game.profile.lock) : 1;   // meredup saat menunggu dikunci
     m.forEach((row, r) => row.forEach((v, c) => {
       if (!v) return;
-      if (gy + r >= 0) this.cell(g, (x + c) * C, (gy + r) * C, C, Tetris.COLORS[id], .22);
+      if (showGhost && gy + r >= 0) this.cell(g, (x + c) * C, (gy + r) * C, C, Tetris.COLORS[id], .22);
       if (y + r >= 0) this.cell(g, (x + c) * C, (y + r) * C, C, Tetris.COLORS[id], la);
     }));
   }

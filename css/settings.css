@@ -1,0 +1,15 @@
+/* Pengaturan */
+#settings{overflow-y:auto}
+.set-box{width:min(640px,100%);margin:auto;background:var(--panel);border:4px solid #3a3a44;padding:16px;font-size:9px;line-height:2;
+  box-shadow:0 0 0 4px var(--shadow),8px 8px 0 4px var(--shadow)}
+.set-box h2{margin:0 0 8px;font-size:16px;color:var(--neon);text-align:center}
+.set-box h4{margin:16px 0 6px;font-size:9px;color:var(--pink)}
+.set-box p{margin:0 0 8px}
+.set-row{display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px dashed #3a3a44}
+.set-row .nm{flex:1}
+.keybtn{font:inherit;font-size:9px;min-width:76px;padding:8px 6px;color:var(--neon);background:var(--panel2);border:3px solid #4a4a55;cursor:pointer}
+.keybtn:hover{border-color:var(--neon)}
+.keybtn.wait{border-color:var(--gold);color:var(--gold)}
+.set-row input[type=range]{width:170px;accent-color:var(--neon)}
+.set-row .val{width:62px;text-align:right;color:var(--gold)}
+@media (max-width:520px){.set-row{flex-wrap:wrap}.set-row input[type=range]{width:120px}}

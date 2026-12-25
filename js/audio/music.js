@@ -21,8 +21,15 @@ Tetris.music = {
     this.muted = !this.muted;
     try { localStorage.setItem('ripta-muted', this.muted ? '1' : '0'); } catch (e) {}
     if (this.audio) this.audio.muted = this.muted;
-    if (this.master) this.master.gain.value = this.muted ? 0 : 1;
+    this.applyVolume();
     this.paint();
+  },
+
+  // Volume musik dari Pengaturan (70% = volume bawaan)
+  applyVolume() {
+    const f = Tetris.settings.data.vMusic / 70;
+    if (this.audio) this.audio.volume = Math.min(1, .35 * f);
+    if (this.master) this.master.gain.value = this.muted ? 0 : f;
   },
 
   start() { this.started = true; this.play(this.want); },
@@ -58,7 +65,7 @@ Tetris.music = {
   playFile() {
     const list = this.files(this.scene), scene = this.scene;
     const a = this.audio = new Audio(list[this.idx]);
-    a.volume = .35; a.muted = this.muted; a.loop = list.length === 1;
+    a.volume = Math.min(1, .35 * Tetris.settings.data.vMusic / 70); a.muted = this.muted; a.loop = list.length === 1;
     a.onended = () => { this.idx = (this.idx + 1) % list.length; this.playFile(); };
     a.onerror = () => { this.audio = null; if (this.scene === scene) this.playSynth(); };   // file belum ada -> bawaan
     a.play().catch(() => {});
@@ -72,7 +79,7 @@ Tetris.music = {
     if (!this.ctx) {
       this.ctx = new AC();
       this.master = this.ctx.createGain();
-      this.master.gain.value = this.muted ? 0 : 1;
+      this.master.gain.value = this.muted ? 0 : Tetris.settings.data.vMusic / 70;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();

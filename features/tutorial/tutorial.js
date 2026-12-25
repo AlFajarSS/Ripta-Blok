@@ -14,13 +14,14 @@ Tetris.features.tutorial = (function () {
     { title: '2. Tombol', html: `
       <table class="keytable">
         <tr><td><kbd>A</kbd><kbd>D</kbd> atau <kbd>←</kbd><kbd>→</kbd></td><td>Geser balok kiri / kanan</td></tr>
-        <tr><td><kbd>W</kbd> atau <kbd>↑</kbd></td><td>Putar balok</td></tr>
+        <tr><td><kbd>W</kbd> atau <kbd>↑</kbd></td><td>Putar searah jarum jam</td></tr>
+        <tr><td><kbd>Z</kbd> atau <kbd>CTRL</kbd></td><td>Putar berlawanan arah</td></tr>
         <tr><td><kbd>S</kbd> atau <kbd>↓</kbd></td><td>Turun lebih cepat</td></tr>
         <tr><td><kbd>SPASI</kbd></td><td>Jatuhkan balok langsung</td></tr>
         <tr><td><kbd>C</kbd> atau <kbd>SHIFT</kbd></td><td>Simpan balok (Tahan), sekali per balok</td></tr>
         <tr><td><kbd>P</kbd> atau <kbd>ESC</kbd></td><td>Jeda</td></tr>
       </table>
-      <p>Di layar sentuh, tombol kontrol muncul di bawah papan.</p>` },
+      <p>Di layar sentuh, tombol kontrol muncul di bawah papan. Semua tombol, kecepatan geser saat ditahan, bayangan balok, jumlah balok berikutnya, dan volume bisa diubah di menu <b>Pengaturan</b>.</p>` },
 
     { title: '3. Mode Permainan', html: `
       <p><b>Solo</b> — main sendiri dan kejar rekor. Pilih tingkat: <b>Santai</b> (kecepatan tetap), <b>Mudah</b> (makin cepat, pelan), <b>Sulit</b> (makin cepat, lebih cepat dari Mudah), atau <b>Extreme</b> (sangat cepat). Rekor dicatat terpisah tiap tingkat.</p>
