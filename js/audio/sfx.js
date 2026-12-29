@@ -37,6 +37,8 @@ Tetris.sfx = {
       }
       case 'attack': this.tone(1100, t, .28, 'sawtooth', .1, 180); this.tone(700, t + .08, .25, 'square', .07, 120); break;
       case 'hit':    this.tone(220, t, .35, 'sawtooth', .16, 50); this.tone(90, t, .3, 'square', .14, 40); break;
+      case 'special': [784, 988, 1175, 1568].forEach((f, i) => this.tone(f, t + i * .07, .2, 'triangle', .14)); break;
+      case 'pc':      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => this.tone(f, t + i * .08, .3, 'square', .12)); this.tone(2093, t + .5, .6, 'triangle', .1); break;
       case 'win':    [523, 659, 784, 1046].forEach((f, i) => this.tone(f, t + i * .12, .25, 'square', .12)); break;
       case 'over':   [392, 330, 262, 196].forEach((f, i) => this.tone(f, t + i * .16, .3, 'triangle', .16)); break;
     }

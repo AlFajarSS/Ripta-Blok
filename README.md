@@ -5,7 +5,7 @@
 **Susun Balok, Hancurkan Baris, dan Kalahkan Lawanmu: Solo, Lawan Bot, hingga Bermain Bersama 2-6 Pemain!**
 *Stack Blocks, Clear Lines, and Beat Your Rivals: Solo, vs Bot, and 2-6 Player Multiplayer!*
 
-![Version](https://img.shields.io/badge/Version-v0.10.0-0a7bbd?style=flat-square)
+![Version](https://img.shields.io/badge/Version-v0.11.0-0a7bbd?style=flat-square)
 ![Platform](https://img.shields.io/badge/Platform-Web%20Browser%20(Desktop%20%26%20Mobile)-3fb618?style=flat-square)
 ![Mode](https://img.shields.io/badge/Mode-Solo%20%7C%20Bot%20%7C%20Wi--Fi%20%26%20LAN-e07b39?style=flat-square)
 ![Tech](https://img.shields.io/badge/Tech-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS%20%7C%20Node.js-d4aa00?style=flat-square)
@@ -47,6 +47,7 @@
 - ⏱️ **Jeda kunci balok:** balok tidak langsung terkunci di dasar, jadi masih sempat digeser atau diputar.
 - 🎲 **Urutan balok sulit ditebak:** tingkat acaknya mengikuti kesulitan yang dipilih.
 - 🪨 **Serangan batu:** hancurkan banyak baris untuk mengirim baris batu ke lawan.
+- 🌀 **Aturan Tetris modern:** rotasi SRS, T-spin, Back-to-Back, dan Perfect Clear.
 - 🛒 **Toko dan koin:** tema latar, skin balok, efek hancur baris, dan bingkai papan.
 - 🎵 **Musik dan efek suara:** musik berbeda untuk lobi dan permainan.
 - ⚙️ **Pengaturan:** ubah tombol, kecepatan geser saat ditahan, jumlah balok berikutnya (1-5), bayangan, dan volume.
@@ -77,8 +78,8 @@
 |---|---|
 | Mudah | Paling mudah ditebak (7-bag) |
 | Sedang | Cukup bisa ditebak (dua kantong diacak) |
-| Sulit | Acak murni |
-| Master | Acak murni dan paling sulit ditebak; bot ikut menilai balok berikutnya |
+| Sulit | Acak murni; bot memakai Tahan dan sadar batu yang akan masuk |
+| Master | Acak murni dan paling sulit ditebak; bot melihat balok berikutnya, memakai Tahan, dan menyelipkan balok ke celah |
 
 **Bermain Bersama:** buat ruangan atau gabung (maksimal 6 pemain). Papanmu tampil besar, papan lawan kecil lengkap dengan nama dan poin. Di akhir, pemenang tampil besar di layar hasil, disusul pemain lain beserta poinnya. Urutan balok mulai dari tingkat sedang dan makin sulit ditebak seiring waktu.
 
@@ -107,6 +108,9 @@ Di mode Lawan Bot dan Bermain Bersama, menghancurkan baris sekaligus mengirim **
 | 4 baris | 4 |
 
 - **Kombo:** menghancurkan baris beruntun menambah batu.
+- **T-spin:** memutar balok T ke celah sempit. T-spin Single mengirim 2 batu, Double 4, Triple 6.
+- **Back-to-Back:** Tetris atau T-spin beruntun menambah 1 batu dan skor x1,5.
+- **Perfect Clear:** papan jadi kosong, menambah 8 batu.
 - **Bar merah** di kiri papan menunjukkan batu yang akan masuk. Hancurkan baris sebelum balok mendarat untuk membatalkannya.
 - Setiap ada pemain terkena batu, kecepatan jatuh balok semua pemain naik sedikit.
 
@@ -158,6 +162,7 @@ Ripta-Blok/
 
 | Versi | Isi |
 |---|---|
+| v0.11.0 | Rotasi SRS, T-spin, Back-to-Back, Perfect Clear, bot lebih pintar |
 | v0.10.0 | Menu Pengaturan, putar dua arah, pratinjau 1-5 balok, auto-repeat tombol |
 | v0.9.x | Toko diperluas (12 tema, 12 skin balok, 10 efek, 12 bingkai) dan kode QR untuk Wi-Fi |
 | v0.8.x | Bermain Bersama 2-6 pemain, layar hasil, tingkat prediksi balok |
@@ -200,6 +205,7 @@ Catatan lengkap tiap versi bisa dilihat di dalam game (klik label versi di kanan
 - ⏱️ **Lock delay:** a piece does not lock the instant it lands, so you can still slide or rotate it.
 - 🎲 **Hard-to-predict piece order:** the randomness follows the selected difficulty.
 - 🪨 **Stone attacks:** clear several lines at once to send stone rows to your opponents.
+- 🌀 **Modern Tetris rules:** SRS rotation, T-spins, Back-to-Back, and Perfect Clear.
 - 🛒 **Shop and coins:** background themes, block skins, line-clear effects, and board frames.
 - 🎵 **Music and sound effects:** separate music for the lobby and in-game.
 - ⚙️ **Settings:** remap keys, tune hold-to-repeat speed, choose 1-5 next pieces, toggle the ghost piece, and set volumes.
@@ -217,7 +223,7 @@ Catatan lengkap tiap versi bisa dilihat di dalam game (klik label versi di kanan
 
 **Solo levels:** Santai keeps a constant speed, Mudah speeds up slowly, Sulit speeds up faster, and Extreme is very fast from the start. The lock delay shrinks from 1.5 s (Santai) to 0.4 s (Extreme).
 
-**vs Bot levels:** the piece order gets harder to predict with the difficulty: Mudah uses a 7-bag, Sedang uses two shuffled bags, Sulit is fully random, and Master is fully random with looser guards while the bot also looks at the next piece.
+**vs Bot levels:** the piece order gets harder to predict with the difficulty: Mudah uses a 7-bag, Sedang uses two shuffled bags, Sulit is fully random, and Master is fully random with looser guards while the bot also looks at the next piece. Hard and Master bots use Hold, and Master slides pieces into gaps.
 
 **Multiplayer:** create a room or join one (up to 6 players). Your board is large and your rivals' boards are small, each with a name and points. At the end, the winner is shown big on the results screen, followed by everyone else with their points. The piece order starts at medium predictability and gets harder as time passes.
 
@@ -246,6 +252,9 @@ In vs Bot and Multiplayer, clearing lines sends **stone rows** to your opponent.
 | 4 lines | 4 |
 
 - **Combos:** clearing lines back to back adds more stones.
+- **T-spins:** rotate a T piece into a tight slot. T-spin Single sends 2 stones, Double 4, Triple 6.
+- **Back-to-Back:** consecutive Tetrises or T-spins add 1 stone and x1.5 score.
+- **Perfect Clear:** emptying the board adds 8 stones.
 - The **red bar** beside your board shows incoming stones. Clear lines before your piece lands to cancel them.
 - Whenever a player is hit by stones, everyone's falling speed increases slightly.
 

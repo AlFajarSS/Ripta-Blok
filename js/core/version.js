@@ -3,6 +3,8 @@
    catatan versi semua dibuat otomatis dari data di bawah.
    Tiap kali menambah fitur: tambahkan entri BARU di paling atas CHANGELOG. */
 Tetris.CHANGELOG = [
+  { v: '0.11.0', title: 'Aturan Tetris modern',
+    items: ['Rotasi SRS dengan tendangan dinding standar', 'T-spin (mini dan penuh) dengan skor dan serangan', 'Back-to-Back dan Perfect Clear', 'Bot Sulit dan Master memakai Tahan; Master menyelipkan balok ke celah'] },
   { v: '0.10.0', title: 'Pengaturan & kontrol',
     items: ['Menu Pengaturan: ubah tombol (2 slot per aksi)', 'Kecepatan geser saat tombol ditahan bisa diatur', 'Putar berlawanan arah jarum jam (Z)', 'Pratinjau 1-5 balok berikutnya', 'Bayangan dan garis kotak bisa dimatikan', 'Volume musik dan efek suara terpisah'] },
   { v: '0.9.1', title: 'Kode QR untuk Wi-Fi',

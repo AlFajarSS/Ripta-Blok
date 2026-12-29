@@ -76,6 +76,15 @@ Tetris.session = (function () {
     P.onOver = () => { if (mode === 'lan') { Tetris.net.send({ t: 'over', s: P.score }); eliminated(); } else end(false); };
     fxList = []; earned = 0; rise = { p: 0, b: 0 };
     P.onGarbage = k => { rise.p = k * Tetris.render.CELL; versusSpeedUp(true); };
+    P.onBonus = info => {                                      // T-spin, Back-to-Back, Perfect Clear, Tetris
+      const r = $('g-p').getBoundingClientRect(), cx = r.left + r.width / 2; let y = r.top + 130;
+      const say = t => { floatText(cx, y, t, false); y += 22; }, names = ['', 'SINGLE', 'DOUBLE', 'TRIPLE'];
+      if (info.tspin) say((info.tspin === 'mini' ? 'T-SPIN MINI' : 'T-SPIN') + (info.n ? ' ' + names[info.n] : ''));
+      else if (info.n === 4) say('TETRIS');
+      if (info.b2b) say('BACK-TO-BACK');
+      if (info.pc) say('PERFECT CLEAR!');
+      Tetris.sfx.play(info.pc ? 'pc' : 'special');
+    };
     P.onLines = (n, rows, data, combo) => {                           // 10 koin per baris + efek hancur
       earned += n * 10; Tetris.save.addCoins(n * 10);
       Tetris.fx.add(fxList, rows, data, Tetris.save.data.equip.fx, Tetris.render.CELL);

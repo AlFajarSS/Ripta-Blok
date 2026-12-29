@@ -34,6 +34,7 @@ Tetris.features.tutorial = (function () {
       <canvas data-demo="stone" width="150" height="75"></canvas>
       <p>2 baris = 1 batu, 3 baris = 2 batu, 4 baris = 4 batu. Menghancurkan baris <b>beruntun (kombo)</b> menambah batu lagi.</p>
       <p>Batu yang akan masuk ke papanmu terlihat sebagai <b>bar merah</b> di kiri papan. Hancurkan baris sebelum balok mendarat untuk membatalkannya. Tiap baris batu punya satu lubang.</p>
+      <p><b>Bonus:</b> <b>T-spin</b> (memutar balok T ke celah sempit) mengirim lebih banyak batu, misalnya T-spin Double = 4 batu. <b>Back-to-Back</b> (Tetris atau T-spin beruntun) menambah 1 batu dan skor x1,5. <b>Perfect Clear</b> (papan jadi kosong) menambah 8 batu. Rotasi memakai aturan <b>SRS</b> standar Tetris modern.</p>
       <p>Setiap ada pemain yang terkena batu, kecepatan jatuh balok <b>kedua pemain naik sedikit</b>, jadi pertandingan makin panas. Lihat kotak <b>TEMPO</b> di kiri papan.</p>` },
 
     { title: '5. Koin & Toko', html: `
